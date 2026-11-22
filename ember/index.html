@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#15100d">
+<title>MP1 Ember</title>
+<style>
+:root { --bg: #15100d; --panel: #1f1813; --line: #33281f; --fg: #f2e8df; --muted: #a8988a; --sel: #ff7a2f; --sel-ink: #1a0e06;
+        --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 var(--font); }
+.wrap { max-width: 760px; margin: 0 auto; padding: 28px 16px 48px; }
+h1 { font-size: 1.9em; margin: 0 0 4px; letter-spacing: .02em; }
+h1 span { color: var(--sel); }
+.lead { color: var(--muted); margin: 0 0 22px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; margin: 14px 0; }
+.card h2 { font-size: 1.1em; margin: 0 0 6px; }
+.card p, .card li { color: var(--fg); }
+.card .sub { color: var(--muted); font-size: .92em; }
+a { color: var(--sel); }
+.btn { display: inline-block; background: var(--sel); color: var(--sel-ink); text-decoration: none; font-weight: 700; border-radius: 10px;
+       padding: 10px 16px; margin: 6px 8px 2px 0; }
+.btn.alt { background: transparent; color: var(--fg); border: 1px solid var(--line); font-weight: 600; }
+ol, ul { padding-left: 22px; margin: 6px 0; }
+code { background: #2c221a; padding: 1px 5px; border-radius: 5px; }
+footer { color: var(--muted); font-size: .88em; margin-top: 28px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>MP1 <span>Ember</span></h1>
+  <p class="lead">Firmware, page and phone app for the MP1 macropad. Ember 01.</p>
+
+  <div class="card">
+    <h2>Open the page</h2>
+    <p>Edit your pad's keys, layers, macros and settings. Plug the pad in, open the page in <b>Chrome or Edge</b> on a computer,
+      and click <b>Connect</b>.</p>
+    <a class="btn" href="mp1_ember.html">Open MP1 Ember</a>
+    <a class="btn alt" href="mp1_ember.html" download="MP1 Ember.html">Download it</a>
+    <p class="sub">Every pad updated to Ember also has <code>MP1 Ember.html</code> on its own drive, so it works without the internet.</p>
+  </div>
+
+  <div class="card">
+    <h2>Update a pad to Ember (phone)</h2>
+    <ol>
+      <li>Install the <b>MP1 app</b> on an Android phone (allow installing from this source when the phone asks).</li>
+      <li>Plug the pad into the phone with a USB-C cable (or an OTG adapter) and open the app.</li>
+      <li>Tap <b>Check the pad</b>: it saves a backup to the phone's Downloads and shows what it will convert.</li>
+      <li>Tap <b>Wipe and update</b>. About a minute later the pad starts on Ember, with its keymap, secret layers, settings and wiring.</li>
+    </ol>
+    <a class="btn" href="MP1.apk">Download the MP1 app</a>
+    <p class="sub">Works from any MP1 firmware. Already have the MP1 app? This one installs over it.</p>
+  </div>
+
+  <div class="card">
+    <h2>Update by hand (computer)</h2>
+    <ol>
+      <li>Hold the board's <b>BOOT</b> button while plugging it in. A drive called <b>RPI-RP2</b> appears: copy
+        <a href="mp1_ember_yd_rp2040.uf2">mp1_ember_yd_rp2040.uf2</a> onto it.</li>
+      <li>Unzip the <a href="MP1_Ember_update_ember01_YD-RP2040.zip">update package</a> and copy what's in its <code>drive</code>
+        folder onto the pad's drive (hold the encoder while plugging the pad in to see the drive).</li>
+      <li>Open the page and Connect. An older keymap gets <b>Convert it</b>.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>Macros from a spreadsheet</h2>
+    <p>Long orders and repeated forms, typed for you: one column per field, the keys between fields in the header row.
+      The page's Help has the full guide. Examples:</p>
+    <ul>
+      <li><a href="examples/example%20-%20material%20order.csv">A material order</a></li>
+      <li><a href="examples/example%20-%20repeated%20form.csv">A form filled in over and over</a></li>
+      <li><a href="examples/example%20-%20two%20forms%20per%20record.csv">Two forms per record</a></li>
+      <li><a href="examples/example%20-%20order%20header%20and%20lines.csv">An order header, then its lines</a></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Source and help</h2>
+    <p>Everything is open source (MIT): <a href="https://github.com/theOrneryMaker/MP1">github.com/theOrneryMaker/MP1</a>.
+      Downloads are also in the <a href="https://github.com/theOrneryMaker/MP1/releases/tag/ember-01">Ember 01 release</a>.
+      Something wrong? <a href="https://github.com/theOrneryMaker/MP1/issues">Report it</a>.</p>
+  </div>
+
+  <footer>Pads still on the original firmware: the old pages are still at the <a href="../">site's start</a>.</footer>
+</div>
+</body>
+</html>
