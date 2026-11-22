@@ -126,6 +126,15 @@ input.field:focus, select.field:focus, textarea.field:focus { outline: 2px solid
 .examples li { display: flex; gap: 10px; align-items: baseline; }
 .examples .btn { flex: none; min-width: 170px; }
 .csvguide { border-color: color-mix(in srgb, var(--sel) 40%, var(--line)); }
+.pinpad { display: grid; gap: 8px; }
+.pinkeys { display: grid; grid-template-columns: repeat(4, 46px); gap: 6px; }
+.pinkey { width: 46px; height: 40px; border-radius: 8px; border: 2px solid var(--muted); background: var(--chip); cursor: pointer; }
+.pinkey:hover { border-color: var(--sel); }
+.pinkey:active { background: var(--sel); }
+.pindots { font-size: 1.2em; letter-spacing: .3em; color: var(--sel); }
+details.csvguide { border: 1px solid color-mix(in srgb, var(--sel) 40%, var(--line)); border-radius: 10px; padding: 8px 14px; margin-top: 12px; }
+details.csvguide > summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
+details.csvguide[open] > summary { margin-bottom: 8px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
 .csvhelp { font: 12px var(--mono); background: var(--chip); padding: 10px; border-radius: 8px; margin: 0; overflow: auto; }
 .help ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; line-height: 1.5; }
 .player { max-width: 440px; gap: 10px; }
@@ -227,7 +236,9 @@ input[type="checkbox"] { accent-color: var(--sel); }
 <main id="editor" class="cols" hidden>
   <section class="panel scroll" aria-label="Layers"><h3>Layers</h3><div id="pendingBox"></div><div id="drawAllBox"></div><div class="thumbs" id="thumbs"></div>
     <div class="row"><button class="btn" type="button" id="addLayer">+ Add layer</button>
-      <button class="btn" type="button" data-share="loadLayer">Load layer…</button></div>
+      <button class="btn" type="button" data-share="loadLayer">Load layer…</button>
+      <button class="btn" type="button" id="startersBtn">Starter layers…</button></div>
+    <div id="startersBox"></div>
     <div id="secretBox"></div></section>
   <section class="center" aria-label="The pad's screen">
     <div class="oled"><canvas id="screen" width="512" height="256" aria-label="The pad's screen: click a key to look at it"></canvas></div>
@@ -257,7 +268,43 @@ pad's console: click Connect… again and pick its other port. After the first t
 <p>Only one tab or program can use the pad at a time. Close the others if the page can't connect.</p>
 <p><b>Theme</b> (top right) picks the page's colors: Ember, OG (the original orange and purple), Ocean, Forest or Graphite, and Dark / Light / Auto (Auto follows the computer). It's remembered in this browser.</p></section>
 
-<section class="panel csvguide" id="helpCsv"><h3>Macros from a spreadsheet (.csv): the guide</h3>
+<section class="panel"><h3>The encoder</h3>
+<ul>
+<li><b>Turn:</b> what the layer's encoder does (volume, scroll, …). Set it in Keys → Layer settings.</li>
+<li><b>Click:</b> Layer keys (or the layer picker, or Layer cards). <b>Double click:</b> the Spotify screen. <b>Triple click:</b> the home layer. Change them in Settings → Encoder.</li>
+<li><b>Hold and press a key:</b> the HOLD+KEY keys. Their screen (black on white) shows as soon as you hold; take your time.</li>
+<li><b>Hold and turn:</b> the Hold + turn functions in Settings → Encoder.</li>
+<li><b>Hold 1.5 s and let go</b> (no key, no turn): the TOOLS menu: Timer, Counter, Busy light, Settings, Mouse jiggle, Lock keys, Drive, About.</li>
+<li><b>Layer cards:</b> one big card a layer, its picture with the name below (or just the name, big): easy to read at arm's
+length. Turn to flip through them, click to pick. Give a layer its card picture in Keys → Layer settings → Layer card.</li>
+<li><b>In a menu, the layer picker or Layer cards:</b> turn to move, click to choose, hold to close. Settings are saved when the menu closes.
+A key press there only closes it: nothing is typed.</li>
+<li><b>Locked:</b> hold the encoder 3 s to unlock.</li>
+</ul></section>
+
+<section class="panel"><h3>Keys</h3>
+<p>The middle shows the pad's screen, drawn exactly as the pad draws it. Click a key to edit it on the right:</p>
+<ul>
+<li><b>Label:</b> the words on the key. The page shows how they fit (one line next to a picture, two without).</li>
+<li><b>Picture:</b> an icon from four sets (search them; they load from the internet only while you choose), or draw one.
+<b>With label</b> keeps it small above the words; <b>Alone, big</b> fills the key. <b>Smaller / Bigger</b> adjust an icon.</li>
+<li><b>Action:</b> Keys (up to 4 together; Capture… reads them from your keyboard), Text, Macro, Media, Open, Go to a layer,
+a pad function, or the mouse. <b>Repeat while held</b> and <b>Hold to confirm</b> are below it.</li>
+</ul>
+<p><b>Every change goes to the pad at once</b> and is saved there. Ctrl+Z / Ctrl+Y undo and redo. If the pad's drive is showing
+on the computer, the pad can't save its files: changes then last until it restarts.</p></section>
+
+<section class="panel"><h3>Macros</h3>
+<p>Choose <b>Macro</b> as the action. <b>Record…</b> adds what you type: letters run together into one Text step, shortcuts and
+keys like Enter become Keys steps, and pressing the same key again counts it (×2, ×3…). Tick <b>keep pauses as waits</b> to keep
+your timing. Click <b>Stop recording</b> when done.</p>
+<p>Edit any step afterwards, change its count, move it, remove it, or <b>Add a step</b> (Keys, Text, Wait, Media, Mouse, Open).
+A few keys never reach the page (Win alone sometimes, Alt+Tab, Ctrl+W): add those as steps.</p>
+<p><b>Typing speed:</b> if a website drops characters or needs a moment between fields, set <b>Typing</b> to Careful or Slow
+(Settings → Keys &amp; screen), or give just that key its own <b>Typing speed</b> (in the key's panel). Normal types as fast as
+the computer takes it.</p>
+<p><b>Stopping a macro:</b> while one runs, press any key, turn the encoder or press it. It stops at once (even in the middle of a wait or a long text), lets go of every key, and the pad shows STOPPED. That press does nothing else.</p>
+<details class="csvguide" id="helpCsv"><summary>Macros from a spreadsheet (.csv): the guide</summary>
 <p>For long, repetitive entry: 50–100 order lines, or the same form filled again and again. You build the list in Excel,
 save it as a .csv file, and the page turns it into one macro key. Press the key and the pad types the whole list.</p>
 
@@ -350,41 +397,8 @@ or an email; the other person selects a key and presses Ctrl+V. See “Sharing k
 <li><button class="btn small" type="button" data-example="form">Repeated form</button> a 5-field form per row: waits between fields, ↓ Enter to pick from a drop-down, Ctrl+S to save, Alt+N for a new form.</li>
 <li><button class="btn small" type="button" data-example="twoforms">Two forms per record</button> a 7-field form and a 5-field form further down, filled once per row (12 columns side by side).</li>
 <li><button class="btn small" type="button" data-example="sections">Order header and lines</button> the top form once, then 6 lines in the form below ({HEADER} sections), then one save.</li>
-</ul></section>
-
-<section class="panel"><h3>The encoder</h3>
-<ul>
-<li><b>Turn:</b> what the layer's encoder does (volume, scroll, …). Set it in Keys → Layer settings.</li>
-<li><b>Click:</b> Layer keys (or the layer picker, or Layer cards). <b>Double click:</b> the Spotify screen. <b>Triple click:</b> the home layer. Change them in Settings → Encoder.</li>
-<li><b>Hold and press a key:</b> the HOLD+KEY keys. Their screen (black on white) shows as soon as you hold; take your time.</li>
-<li><b>Hold and turn:</b> the Hold + turn functions in Settings → Encoder.</li>
-<li><b>Hold 1.5 s and let go</b> (no key, no turn): the TOOLS menu: Timer, Counter, Busy light, Settings, Mouse jiggle, Lock keys, Drive, About.</li>
-<li><b>Layer cards:</b> one big card a layer, its picture with the name below (or just the name, big): easy to read at arm's
-length. Turn to flip through them, click to pick. Give a layer its card picture in Keys → Layer settings → Layer card.</li>
-<li><b>In a menu, the layer picker or Layer cards:</b> turn to move, click to choose, hold to close. Settings are saved when the menu closes.
-A key press there only closes it: nothing is typed.</li>
-<li><b>Locked:</b> hold the encoder 3 s to unlock.</li>
-</ul></section>
-
-<section class="panel"><h3>Keys</h3>
-<p>The middle shows the pad's screen, drawn exactly as the pad draws it. Click a key to edit it on the right:</p>
-<ul>
-<li><b>Label:</b> the words on the key. The page shows how they fit (one line next to a picture, two without).</li>
-<li><b>Picture:</b> an icon from four sets (search them; they load from the internet only while you choose), or draw one.
-<b>With label</b> keeps it small above the words; <b>Alone, big</b> fills the key. <b>Smaller / Bigger</b> adjust an icon.</li>
-<li><b>Action:</b> Keys (up to 4 together; Capture… reads them from your keyboard), Text, Macro, Media, Open, Go to a layer,
-a pad function, or the mouse. <b>Repeat while held</b> and <b>Hold to confirm</b> are below it.</li>
 </ul>
-<p><b>Every change goes to the pad at once</b> and is saved there. Ctrl+Z / Ctrl+Y undo and redo. If the pad's drive is showing
-on the computer, the pad can't save its files: changes then last until it restarts.</p></section>
-
-<section class="panel"><h3>Macros</h3>
-<p>Choose <b>Macro</b> as the action. <b>Record…</b> adds what you type: letters run together into one Text step, shortcuts and
-keys like Enter become Keys steps, and pressing the same key again counts it (×2, ×3…). Tick <b>keep pauses as waits</b> to keep
-your timing. Click <b>Stop recording</b> when done.</p>
-<p>Edit any step afterwards, change its count, move it, remove it, or <b>Add a step</b> (Keys, Text, Wait, Media, Mouse, Open).
-A few keys never reach the page (Win alone sometimes, Alt+Tab, Ctrl+W): add those as steps.</p>
-<p><b>Stopping a macro:</b> while one runs, press any key, turn the encoder or press it. It stops at once (even in the middle of a wait or a long text), lets go of every key, and the pad shows STOPPED. That press does nothing else.</p></section>
+</details></section>
 
 <section class="panel"><h3>Sharing keys and layers</h3>
 <p><b>Copy key</b> (under a key's settings) puts it on the clipboard as text: paste it into Webex or an email. Whoever gets it selects a
@@ -394,6 +408,8 @@ layer…; Load layer… under the Layers list adds one). Undo takes a loaded key
 Before you send one, check it holds nothing private.</p></section>
 
 <section class="panel"><h3>Layers</h3>
+<p><b>Starter layers…</b> (under the layers) adds a ready-made layer: Excel navigation, Windows, meetings (Webex and Teams),
+media, or the pad's own tools. Change anything after.</p>
 <p>The left column shows every layer; HOLD+KEY is last. Under the selected layer: <b>Layer settings</b> and <b>Delete…</b>.
 Drag a layer to move it, or use <b>+ Add layer</b>.</p>
 <p>Layer settings: the name, the home layer (the one the pad starts on), move, duplicate, delete, the encoder (label, turn right,
@@ -413,6 +429,12 @@ by another MP1. The page can only open or change them with this pad on the cable
 <li>In Keys they're at the bottom of the Layers list (“Secret page 1 · …”). Edit their keys like any layer; <b>+ Secret page</b>
 adds one, and their Layer settings have <b>Delete this secret page…</b>.</li>
 <li>Converting a pad from the old firmware converts its Secret 1 and Secret 2 into pages 1 and 2; the old file is kept in the old_keymap folder.</li>
+<li><b>PIN (optional):</b> under the secret pages in the Layers column, <b>Set a PIN…</b>: press a pattern of 4-8 keys, twice,
+on the drawing of the pad's keys or on the pad itself (it types nothing meanwhile). The pad then asks
+for it the first time you open the secret pages after plugging it in (keys 1-8 type it, turn left to take a digit back, click to
+open, hold to cancel; three wrong tries lock it for a minute), and this page asks for it before it shows them. The pages are
+encrypted with the PIN and the pad's chip together, so nobody can read them without both. If you forget the PIN, the pages
+can't be opened: delete secret.json (Files) and make them again.</li>
 </ul></section>
 
 <section class="panel"><h3>Settings, Files, Player</h3>
@@ -474,7 +496,7 @@ const FONT = {FIRST: 32, ROWS: 10, CAPS: 8, ATLAS_W: 416, W: [2,1,3,5,5,6,5,1,3,
 <script>
 // Made by tools/make_page.py from lib/ember/settings.py, menus.py, gestures.py and lights.py:
 // the pad's own lists. Don't edit.
-const PADLIST = {"settings":{"click_single":{"default":"layer_keys","allowed":["layer_picker","layer_keys","layer_cards"]},"click_double":{"default":"spotify","allowed":null},"click_triple":{"default":"home_layer","allowed":null},"hold_turn_right":{"default":"jiggle","allowed":null},"hold_turn_left":{"default":"secret","allowed":null},"encoder_reverse":{"default":false,"allowed":[false,true]},"repeat_speed":{"default":"normal","allowed":["slow","normal","fast"]},"key_lines":{"default":"grid","allowed":["grid","shelves","boxes","dotted"]},"screen_dim_minutes":{"default":5,"allowed":[0,120]},"screen_off_minutes":{"default":20,"allowed":[0,240]},"lock_boxes":{"default":true,"allowed":[false,true]},"secret_lock_seconds":{"default":15,"allowed":[0,600]},"light_scene":{"default":"reactive","allowed":null},"light_color1":{"default":"WHITE","allowed":null},"light_color2":{"default":"GREEN","allowed":null},"light_level":{"default":4,"allowed":[1,10]},"lights_asleep":{"default":false,"allowed":[false,true]},"sound_level":{"default":4,"allowed":[1,10]},"sounds":{"default":"1001","allowed":["bits",4]},"jiggle_at_start":{"default":false,"allowed":[false,true]}},"groups":[["Encoder",["click_single","click_double","click_triple","hold_turn_right","hold_turn_left","encoder_reverse"]],["Keys & screen",["repeat_speed","key_lines","screen_dim_minutes","screen_off_minutes","lock_boxes"]],["Lights",["light_scene","light_color1","light_color2","light_level","lights_asleep"]],["Sound",["sounds","sound_level"]],["Other",["secret_lock_seconds","jiggle_at_start"]]],"labels":{"click_single":"Click","click_double":"Double click","click_triple":"Triple click","hold_turn_right":"Hold + turn R","hold_turn_left":"Hold + turn L","encoder_reverse":"Reverse","repeat_speed":"Key repeat","key_lines":"Key lines","screen_dim_minutes":"Dim after","screen_off_minutes":"Off after","lock_boxes":"Caps / Num","light_scene":"Scene","light_color1":"Color 1","light_color2":"Color 2","light_level":"Brightness","lights_asleep":"While asleep","sounds":"Sounds","sound_level":"Volume","secret_lock_seconds":"Secret lock","jiggle_at_start":"Jiggle at start"},"step":{"screen_dim_minutes":1,"screen_off_minutes":5,"secret_lock_seconds":5},"function_settings":["click_single","click_double","click_triple","hold_turn_right","hold_turn_left"],"functions":[["none","Nothing"],["home_layer","Home layer"],["layer_picker","Layer picker"],["layer_keys","Layer keys"],["layer_cards","Layer cards"],["tools_menu","TOOLS menu"],["show_layer","Show layer"],["mute","Mute"],["play_pause","Play / pause"],["panic","PANIC!"],["jiggle","Mouse jiggle"],["secret","Secret pages"],["secret2","Secret page 2"],["lock","Lock keys"],["lights","Lights on / off"],["sound","Sound on / off"],["spotify","Spotify"],["timer","Timer / stopwatch"],["counter","Counter"],["busy","Busy light"]],"colors":{"RED":"#ff0000","VERMILION":"#ff5000","ORANGE":"#ff8c00","AMBER":"#ffc800","YELLOW":"#ffff00","LIME":"#b4ff00","GREEN":"#00ff00","MINT":"#00ff64","CYAN":"#00ffff","SKY":"#00b4ff","BLUE":"#0000ff","INDIGO":"#6400ff","PURPLE":"#b400ff","MAGENTA":"#ff00ff","PINK":"#ff64b4","ROSE":"#ff6464","WHITE":"#ffffff","WARM_WHITE":"#ffb464"},"scenes":["off","static","breathing","reactive","pulse","twinkle","lightning","strobe","rainbow","cycle"],"scene_colors":{"off":0,"static":1,"breathing":2,"reactive":2,"pulse":1,"twinkle":1,"lightning":1,"strobe":1,"rainbow":0,"cycle":0}};
+const PADLIST = {"settings":{"click_single":{"default":"layer_keys","allowed":["layer_picker","layer_keys","layer_cards"]},"click_double":{"default":"spotify","allowed":null},"click_triple":{"default":"home_layer","allowed":null},"hold_turn_right":{"default":"jiggle","allowed":null},"hold_turn_left":{"default":"secret","allowed":null},"encoder_reverse":{"default":false,"allowed":[false,true]},"repeat_speed":{"default":"normal","allowed":["slow","normal","fast"]},"type_speed":{"default":"normal","allowed":["normal","careful","slow"]},"key_lines":{"default":"grid","allowed":["grid","shelves","boxes","dotted"]},"screen_dim_minutes":{"default":5,"allowed":[0,120]},"screen_off_minutes":{"default":20,"allowed":[0,240]},"idle_screen":{"default":"dim","allowed":["dim","clock"]},"lock_boxes":{"default":true,"allowed":[false,true]},"secret_lock_seconds":{"default":15,"allowed":[0,600]},"light_scene":{"default":"reactive","allowed":null},"light_color1":{"default":"WHITE","allowed":null},"light_color2":{"default":"GREEN","allowed":null},"light_level":{"default":4,"allowed":[1,10]},"lights_asleep":{"default":false,"allowed":[false,true]},"sound_level":{"default":4,"allowed":[1,10]},"sounds":{"default":"1001","allowed":["bits",4]},"jiggle_at_start":{"default":false,"allowed":[false,true]}},"groups":[["Encoder",["click_single","click_double","click_triple","hold_turn_right","hold_turn_left","encoder_reverse"]],["Keys & screen",["repeat_speed","type_speed","key_lines","screen_dim_minutes","idle_screen","screen_off_minutes","lock_boxes"]],["Lights",["light_scene","light_color1","light_color2","light_level","lights_asleep"]],["Sound",["sounds","sound_level"]],["Other",["secret_lock_seconds","jiggle_at_start"]]],"labels":{"click_single":"Click","click_double":"Double click","click_triple":"Triple click","hold_turn_right":"Hold + turn R","hold_turn_left":"Hold + turn L","encoder_reverse":"Reverse","repeat_speed":"Key repeat","type_speed":"Typing","idle_screen":"When idle","key_lines":"Key lines","screen_dim_minutes":"Dim after","screen_off_minutes":"Off after","lock_boxes":"Caps / Num","light_scene":"Scene","light_color1":"Color 1","light_color2":"Color 2","light_level":"Brightness","lights_asleep":"While asleep","sounds":"Sounds","sound_level":"Volume","secret_lock_seconds":"Secret lock","jiggle_at_start":"Jiggle at start"},"step":{"screen_dim_minutes":1,"screen_off_minutes":5,"secret_lock_seconds":5},"function_settings":["click_single","click_double","click_triple","hold_turn_right","hold_turn_left"],"functions":[["none","Nothing"],["home_layer","Home layer"],["layer_picker","Layer picker"],["layer_keys","Layer keys"],["layer_cards","Layer cards"],["tools_menu","TOOLS menu"],["show_layer","Show layer"],["mute","Mute"],["play_pause","Play / pause"],["panic","PANIC!"],["jiggle","Mouse jiggle"],["secret","Secret pages"],["secret2","Secret page 2"],["lock","Lock keys"],["lights","Lights on / off"],["sound","Sound on / off"],["spotify","Spotify"],["timer","Timer / stopwatch"],["counter","Counter"],["busy","Busy light"]],"colors":{"RED":"#ff0000","VERMILION":"#ff5000","ORANGE":"#ff8c00","AMBER":"#ffc800","YELLOW":"#ffff00","LIME":"#b4ff00","GREEN":"#00ff00","MINT":"#00ff64","CYAN":"#00ffff","SKY":"#00b4ff","BLUE":"#0000ff","INDIGO":"#6400ff","PURPLE":"#b400ff","MAGENTA":"#ff00ff","PINK":"#ff64b4","ROSE":"#ff6464","WHITE":"#ffffff","WARM_WHITE":"#ffb464"},"scenes":["off","static","breathing","reactive","pulse","twinkle","lightning","strobe","rainbow","cycle"],"scene_colors":{"off":0,"static":1,"breathing":2,"reactive":2,"pulse":1,"twinkle":1,"lightning":1,"strobe":1,"rainbow":0,"cycle":0}};
 </script>
 <script>
 // ─── The pad's key names, in groups (keyedit.html's picker; from_old.html's version 1 converter) ───
@@ -892,24 +914,31 @@ function drawLayerOf(layer) {
 }
 
 // ─── an action in words (the key panel) ───
-const ACTION_KINDS = ['key', 'combo', 'text', 'media', 'open', 'sequence', 'layer', 'tool', 'scroll', 'mouse', 'click', 'delay', 'number', 'stamp'];
+const ACTION_KINDS = ['key', 'combo', 'text', 'media', 'open', 'sequence', 'layer', 'tool', 'scroll', 'mouse', 'click', 'delay', 'number', 'stamp', 'pause', 'mark'];
 // a date / time format filled in (as extras.stamp_text on the pad): for showing what a stamp key types
 const STAMP_TOKENS = ['YYYY', 'AMPM', 'YY', 'MM', 'DD', 'HH', 'hh', 'mm', 'ss', 'M', 'D', 'H', 'h'];
 // "+N" / "-N" at the end of a format = that many days from today (extras.split_days on the pad)
+// "+10w" = 10 workdays (Monday to Friday) from today
 function splitDays(fmt) {
-    const m = /^(?:(.*\S)\s+)?([+-])(\d{1,5})\s*$/.exec(fmt);       // (a space before it: "PO-123" stays as it is)
-    if (!m) return [fmt, 0];
-    return [m[1] || 'MM/DD/YYYY', (m[2] === '-' ? -1 : 1) * +m[3]];
+    const m = /^(?:(.*\S)\s+)?([+-])(\d{1,5})(w?)\s*$/.exec(fmt);       // (a space before it: "PO-123" stays as it is)
+    if (!m) return [fmt, 0, false];
+    return [m[1] || 'MM/DD/YYYY', (m[2] === '-' ? -1 : 1) * +m[3], !!m[4]];
+}
+function addDays(d, days, work) {
+    d = new Date(d);
+    if (!work) { d.setDate(d.getDate() + days); return d; }
+    for (let n = Math.abs(days); n; ) { d.setDate(d.getDate() + Math.sign(days)); if (d.getDay() % 6) n--; }
+    return d;
 }
 // lowercase as people write it: yyyy / yy / dd, and mm as the month unless the format has hours (h:mm); "+ 180" = "+180"
 function normalStamp(fmt) {
-    let f = fmt.replace(/\s([+-])\s+(\d{1,5})\s*$/, ' $1$2').replace(/yyyy/g, 'YYYY').replace(/(^|[^Y])yy(?!y)/g, '$1YY').replace(/dd/g, 'DD');
+    let f = fmt.replace(/\s*(\d)\s*(?:work\s*days?|business\s*days?|wd)\s*$/i, '$1w').replace(/\s([+-])\s+(\d{1,5})(w?)\s*$/, ' $1$2$3').replace(/yyyy/g, 'YYYY').replace(/(^|[^Y])yy(?!y)/g, '$1YY').replace(/dd/g, 'DD');
     if (!/[Hh]/.test(f)) f = f.replace(/mm/g, 'MM');
     return f;
 }
 function stampText(fmt, d = new Date()) {
-    const [f, days] = splitDays(fmt);
-    if (days) { d = new Date(d); d.setDate(d.getDate() + days); }
+    const [f, days, work] = splitDays(fmt);
+    if (days) d = addDays(d, days, work);
     fmt = f;
     const p = n => String(n).padStart(2, '0'), h12 = d.getHours() % 12 || 12;
     const v = {YYYY: d.getFullYear(), YY: p(d.getFullYear() % 100), MM: p(d.getMonth() + 1), M: d.getMonth() + 1, DD: p(d.getDate()), D: d.getDate(),
@@ -954,7 +983,9 @@ function describe(obj) {
         case 'click': return ['Mouse', [], v + ' click'];
         case 'delay': return ['Wait', [], v + ' s'];
         case 'number': return ['Number', [], 'Types the next ' + v + ' number (1, 2, 3…)'];
-        case 'stamp': { const n = splitDays(v)[1]; return ['Date / time', [], 'Types it like ' + stampText(v) + (n ? ` (${Math.abs(n)} days ${n > 0 ? 'from today' : 'ago'})` : '')]; }
+        case 'stamp': { const [, n, w] = splitDays(v); return ['Date / time', [], 'Types it like ' + stampText(v) + (n ? ` (${Math.abs(n)} ${w ? 'workdays' : 'days'} ${n > 0 ? 'from today' : 'ago'})` : '')]; }
+        case 'pause': return ['Pause', [], 'Waits for a click of the encoder: “' + v + '”'];
+        case 'mark': return ['Row', [], 'Row ' + v[0] + ' of ' + v[1] + ' (for the progress screen)'];
     }
     return [a.kind, [], ''];
 }
@@ -1851,6 +1882,8 @@ const KINDS = [['none', 'Nothing'], ['keys', 'Keys'], ['text', 'Text'], ['sequen
     ['layer', 'Go to a layer'], ['tool', 'Pad function'], ['mouse', 'Mouse'], ['number', 'Number (counts up)'], ['stamp', 'Date / time']];
 const STAMP_PRESETS = ['MM/DD/YYYY', 'M/D/YYYY', 'MM/DD/YY', 'YYYY-MM-DD', 'h:mm AMPM', 'HH:mm', 'MM/DD/YYYY h:mm AMPM'];
 const REPEATABLE = ['media', 'scroll', 'mouse', 'text', 'sequence'];
+const TYPED_KINDS = ['text', 'sequence', 'number', 'stamp'];       // (keys whose typing speed can be their own)
+const SPEED_WORDS = {normal: 'Normal (as fast as it goes)', careful: 'Careful', slow: 'Slow'};
 
 // the action of a key -> the editor's kind
 function kindOf(key) {
@@ -1902,6 +1935,10 @@ function keyPanel() {
           <select class="field" id="fKind">${KINDS.map(([v, t]) => `<option value="${v}"${v === kind ? ' selected' : ''}>${t}</option>`).join('')}</select>
           <div id="fAction" style="display:grid;gap:8px"></div>
           <span class="sub" id="actionHint"></span></div>
+        <div class="row wrap" id="fSpeedRow"><label class="lbl" for="fSpeed">Typing speed</label>
+          <select class="field" id="fSpeed" style="width:auto">${[['', 'The pad’s setting (' + SPEED_WORDS[KM.settings.type_speed || 'normal'] + ')'], ['normal', SPEED_WORDS.normal], ['careful', SPEED_WORDS.careful], ['slow', SPEED_WORDS.slow]].map(([v, t]) =>
+            `<option value="${v}"${(key.speed || '') === v ? ' selected' : ''}>${t}</option>`).join('')}</select>
+          <span class="sub">Careful or Slow for a website that drops characters or needs a moment between fields.</span></div>
         <div class="flags">
           <label><input type="checkbox" id="fRepeat"${key.repeat ? ' checked' : ''}> Repeat while held</label>
           <label><input type="checkbox" id="fConfirm"${key.confirm ? ' checked' : ''}> Hold to confirm</label></div>
@@ -1923,6 +1960,7 @@ function keyPanel() {
         actionForm(v, kindOf(k) === v ? k : withoutAction(k));     // (the same kind again: keep its action)
         commit();
     };
+    $('fSpeed').onchange = () => commit();
     $('fRepeat').onchange = $('fConfirm').onchange = e => {
         if (e.target.checked) (e.target.id === 'fRepeat' ? $('fConfirm') : $('fRepeat')).checked = false;     // (one or the other)
         commit();
@@ -2013,14 +2051,15 @@ function actionForm(kind, key) {
               from 1 on the pad: TOOLS → Counter, pick it, Reset. In a CSV: {NEXT LINE}.</span>`;
         $('fNumber').oninput = () => { clearTimeout(labelTimer); labelTimer = setTimeout(() => commit('number'), 400); };
     } else if (kind === 'stamp') {
-        const [f, days] = splitDays(a && a.kind === 'stamp' ? a.value : STAMP_PRESETS[0]), custom = !STAMP_PRESETS.includes(f);
+        const [f, days, work] = splitDays(a && a.kind === 'stamp' ? a.value : STAMP_PRESETS[0]), custom = !STAMP_PRESETS.includes(f);
         box.innerHTML = `<select class="field" id="fStampPick">${STAMP_PRESETS.map(p => `<option value="${esc(p)}"${p === f ? ' selected' : ''}>${esc(stampText(p))}  (${esc(p)})</option>`).join('')}
               <option value=""${custom ? ' selected' : ''}>Your own…</option></select>
             <input class="field" id="fStamp" value="${esc(f)}" maxlength="34" autocomplete="off" spellcheck="false"${custom ? '' : ' hidden'}>
             <div class="row"><label class="lbl" for="fDays">Days from today</label>
               <input class="field" id="fDays" type="number" min="-9999" max="9999" value="${days}" style="width:100px">
+              <label class="sub"><input type="checkbox" id="fWork"${work ? ' checked' : ''}> workdays only (skip weekends)</label>
               <span class="sub">0 = today, 180 = 180 days ahead, -30 = 30 days ago</span></div>
-            <span class="sub" id="fStampShow">Types: ${esc(stampText(f + (days ? (days > 0 ? ' +' : ' ') + days : '')))}</span>
+            <span class="sub" id="fStampShow">Types: ${esc(stampText(f + (days ? (days > 0 ? ' +' : ' ') + days + (work ? 'w' : '') : '')))}</span>
             <span class="sub">YYYY / YY year, MM / M month, DD / D day, HH / H hour (24), hh / h hour (12), mm minutes, ss seconds,
               AMPM. The pad gets the time from this page when it connects. In a CSV: {DATE} or {DATE YYYY-MM-DD}.</span>`;
         $('fStampPick').onchange = () => {
@@ -2030,15 +2069,16 @@ function actionForm(kind, key) {
             $('fStampShow').textContent = 'Types: ' + stampText(stampValue());
             commit();
         };
-        $('fStamp').oninput = $('fDays').oninput = () => { $('fStampShow').textContent = 'Types: ' + stampText(stampValue()); clearTimeout(labelTimer); labelTimer = setTimeout(() => commit('stamp'), 400); };
+        $('fStamp').oninput = $('fDays').oninput = $('fWork').onchange = () => { $('fStampShow').textContent = 'Types: ' + stampText(stampValue()); clearTimeout(labelTimer); labelTimer = setTimeout(() => commit('stamp'), 400); };
     } else box.innerHTML = '';
+    $('fSpeedRow').hidden = !TYPED_KINDS.includes(kind);
     $('fRepeat').disabled = !['media', 'text', 'mouse', 'sequence'].includes(kind) || kind === 'mouse' && box.querySelector('#fMouse') && !['up', 'down'].includes($('fMouse').value);
 }
 
 // the Date / time form -> the stamp value: the format (lowercase made pad-ready), then +N / -N days
 function stampValue() {
     const f = normalStamp($('fStamp').value.trim()), n = Math.max(-9999, Math.min(9999, parseInt($('fDays').value, 10) || 0));
-    return n ? f + (n > 0 ? ' +' : ' ') + n : f;
+    return n ? f + (n > 0 ? ' +' : ' ') + n + ($('fWork').checked ? 'w' : '') : f;
 }
 // the key as the panel shows it now -> {key, problem}
 function fromPanel() {
@@ -2074,6 +2114,7 @@ function fromPanel() {
         if (!splitDays(f)[0].trim()) problem = 'Choose how the date looks.'; else key.stamp = f;
     }
     const a = actionOf(key);
+    if (a && TYPED_KINDS.includes(kind) && $('fSpeed').value) key.speed = $('fSpeed').value;
     if ($('fRepeat').checked && a && REPEATABLE.includes(a.kind)) key.repeat = true;
     if ($('fConfirm').checked && a) key.confirm = true;
     return {key, problem};
@@ -2110,7 +2151,7 @@ function previews(typing) {
 // A step is any action ({combo}, {key}, {text}, {delay}, {media}, {scroll}, {click}, {open}) with an optional
 // "times" (1-999, keymap.py MAX_TIMES). The key panel (keyedit.html) shows this form for the Macro kind;
 // box.dataset.seq holds the steps as JSON and commit() sends the key, live.
-const STEP_KINDS = [['keys', 'Keys'], ['text', 'Text'], ['delay', 'Wait'], ['media', 'Media'], ['mouse', 'Mouse'], ['open', 'Open']];
+const STEP_KINDS = [['keys', 'Keys'], ['text', 'Text'], ['delay', 'Wait'], ['pause', 'Pause (wait for a click)'], ['media', 'Media'], ['mouse', 'Mouse'], ['open', 'Open']];
 const MAX_TIMES = 999;
 const REC = {on: false, keepPauses: false};
 let macroTimer = null;
@@ -2121,7 +2162,7 @@ function stepKind(s) {
     return {key: 'keys', combo: 'keys', delay: 'delay', scroll: 'mouse', click: 'mouse', mouse: 'mouse'}[a.kind] || a.kind;
 }
 function stepFresh(kind) {
-    return {keys: {key: 'ENTER'}, text: {text: 'text'}, delay: {delay: 0.5}, media: {media: 'PLAYPAUSE'}, mouse: {click: 'left'}, open: {open: 'https://'}}[kind];
+    return {keys: {key: 'ENTER'}, text: {text: 'text'}, delay: {delay: 0.5}, pause: {pause: 'Click to go on'}, media: {media: 'PLAYPAUSE'}, mouse: {click: 'left'}, open: {open: 'https://'}}[kind];
 }
 const macroSteps = () => JSON.parse($('fAction').dataset.seq || '[]');
 function setSteps(steps, join) {
@@ -2142,17 +2183,25 @@ function macroForm(box, steps) {
         <div class="row" style="margin-top:8px"><button class="btn small" type="button" id="showSteps">Show all ${steps.length} steps to edit them</button></div></div>`;
     box.innerHTML = long ? summary() + macroTools() : `<ol class="steps">${steps.map((s, n) => {
         const kind = stepKind(s), a = actionOf(s);
+        const btns = `<span class="stepbtns"><button class="btn small" type="button" data-sup="${n}" ${n ? '' : 'disabled'} title="Move up">↑</button>
+              <button class="btn small" type="button" data-sdown="${n}" ${n < steps.length - 1 ? '' : 'disabled'} title="Move down">↓</button>
+              <button class="btn small" type="button" data-sdel="${n}" title="Remove this step">Remove</button></span>`;
+        if (!STEP_KINDS.some(k => k[0] === kind)) {        // (a CSV's row marks, Number and Date steps: shown, kept)
+            const d = describe(s);
+            return `<li class="step other"><div class="row"><span class="sub">${esc(d[0] + (d[2] ? ': ' + d[2] : ''))}</span>${btns}</div></li>`;
+        }
         let body = '';
         if (kind === 'text') body = `<input class="field sText" data-n="${n}" value="${esc(a.value)}" placeholder="What it types">`;
         else if (kind === 'delay') body = `<div class="row"><input class="field sDelay" data-n="${n}" type="number" min="0.05" max="60" step="0.05" value="${a.value}" style="width:90px"><span class="sub">seconds</span></div>`;
         else if (kind === 'media') body = sel('sMedia', Object.entries(MEDIA_WORDS), a.value, n);
         else if (kind === 'open') body = `<input class="field sOpen" data-n="${n}" value="${esc(a.value)}" placeholder="https://… or a program">`;
+        else if (kind === 'pause') body = `<input class="field sPause" data-n="${n}" maxlength="60" value="${esc(a.value)}" placeholder="The note on the pad, e.g. Pick the plant">`;
         else if (kind === 'mouse') body = `<div class="row">${sel('sMouse', [['left', 'Left click'], ['right', 'Right click'], ['middle', 'Middle click'], ['up', 'Scroll up'], ['down', 'Scroll down']],
             a.kind === 'click' ? a.value : a.kind === 'scroll' ? (a.value > 0 ? 'up' : 'down') : 'left', n)}${a.kind === 'scroll' ? `<input class="field sAmount" data-n="${n}" type="number" min="1" max="50" value="${Math.abs(a.value)}" style="width:70px">` : ''}</div>`;
         else if (kind === 'keys' && a && !['key', 'combo'].includes(a.kind)) { const d = describe(s); body = `<span class="sub">${esc(d[0] + (d[2] ? ': ' + d[2] : ''))}</span>`; }
         else body = `<div class="sKeys" data-n="${n}"></div>`;
         return `<li class="step"><div class="row">${sel('sKind', STEP_KINDS, kind, n)}
-              ${kind === 'delay' ? '' : `<label class="sub times" title="Run this step this many times">× <input class="field sTimes" data-n="${n}" type="number" min="1" max="${MAX_TIMES}" value="${s.times || 1}"></label>`}
+              ${kind === 'delay' || kind === 'pause' ? '' : `<label class="sub times" title="Run this step this many times">× <input class="field sTimes" data-n="${n}" type="number" min="1" max="${MAX_TIMES}" value="${s.times || 1}"></label>`}
               <span class="stepbtns"><button class="btn small" type="button" data-sup="${n}" ${n ? '' : 'disabled'} title="Move up">↑</button>
               <button class="btn small" type="button" data-sdown="${n}" ${n < steps.length - 1 ? '' : 'disabled'} title="Move down">↓</button>
               <button class="btn small" type="button" data-sdel="${n}" title="Remove this step">Remove</button></span></div>${body}</li>`;
@@ -2170,6 +2219,7 @@ function macroForm(box, steps) {
     box.querySelectorAll('.sKind').forEach(el => el.onchange = () => { put(at(el), stepFresh(el.value)); macroForm(box, steps2()); });
     box.querySelectorAll('.sText').forEach(el => el.oninput = () => { if (el.value) put(at(el), {text: el.value}, 'mtext' + at(el)); });
     box.querySelectorAll('.sOpen').forEach(el => el.oninput = () => { if (el.value.trim()) put(at(el), {open: el.value.trim()}, 'mopen' + at(el)); });
+    box.querySelectorAll('.sPause').forEach(el => el.oninput = () => { if (el.value.trim()) put(at(el), {pause: el.value.trim()}, 'mpause' + at(el)); });
     box.querySelectorAll('.sDelay').forEach(el => el.onchange = () => { const v = Math.round(Math.max(0.05, Math.min(60, +el.value || 0.5)) * 100) / 100; el.value = v; put(at(el), {delay: v}); });
     box.querySelectorAll('.sMedia').forEach(el => el.onchange = () => put(at(el), {media: el.value}));
     box.querySelectorAll('.sMouse, .sAmount').forEach(el => el.onchange = () => {
@@ -2314,6 +2364,11 @@ function csvToken(tok) {
     let mm;
     if ((mm = /^DATE\s+(.+)$/i.exec(t0))) return {stamp: normalStamp(mm[1].trim())};     // (+180 at the end: days from today)
     if ((mm = /^NEXT\s+([A-Za-z0-9 _-]{1,16})$/i.exec(t0))) return {number: mm[1].trim().toUpperCase()};
+    if ((mm = /^PAUSE(?:\s+(.+))?$/i.exec(t0))) {                  // waits for a click (the note shows on the pad)
+        const note = (mm[1] || 'Paused').trim().slice(0, 60);
+        if ([...note].some(ch => ch < ' ' || ch > '~')) throw new Error(`{${t0}}: the note can only use the letters, numbers and symbols on a US keyboard`);
+        return {pause: note};
+    }
     const t = t0, m = /^(.*?)(?:\s+(\d+(?:\.\d+)?)(?:\s+(\d+(?:\.\d+)?))?)?$/.exec(t), name = m[1].trim(), n = m[2], gap = m[3];
     if (CSV_WAIT.includes(name.toUpperCase())) {
         const s = +n;
@@ -2392,16 +2447,23 @@ function csvRows(text) {
 // problems, seconds}. Sections: a row whose first cell starts with {HEADER} is a new header (e.g. an order's top form
 // once, then its lines in a second form); the rows under it use it until the next {HEADER} row.
 const CSV_HEADER = /^\s*\{header\}/i;
+const CSV_FOOTER = /^\s*\{footer\}/i;         // a row of keys run once after everything (e.g. Save, Submit)
+const CSV_COMMENT = /^\s*#/;                   // a note in the file: skipped
 function csvMacro(text) {
     const {rows, sep} = csvRows(text);
-    const problems = [], sections = [];
+    const problems = [], sections = [], footers = [];
+    let firstRow = true;
     rows.forEach((r, i) => {
-        if (i === 0 || CSV_HEADER.test(r[0] || '')) sections.push({row: i + 1, head: [String(r[0] || '').replace(CSV_HEADER, '')].concat(r.slice(1)), data: []});
+        if (CSV_COMMENT.test(r[0] || '')) return;
+        if (CSV_FOOTER.test(r[0] || '')) { footers.push([i + 1, [String(r[0]).replace(CSV_FOOTER, '')].concat(r.slice(1))]); return; }
+        if (firstRow || CSV_HEADER.test(r[0] || '')) sections.push({row: i + 1, head: [String(r[0] || '').replace(CSV_HEADER, '')].concat(r.slice(1)), data: []});
         else sections[sections.length - 1].data.push([i + 1, r]);
+        firstRow = false;
     });
     if (!sections.length || !sections.some(s => s.data.length))
         return {steps: [], sections: [], rows: 0, cols: 0, after: [], problems: ['The first row says what follows each column; the rows under it are typed. There are no rows to type.'], sep};
-    const steps = [];
+    const steps = [], total = sections.reduce((n, s) => n + s.data.length, 0);
+    let done = 0;
     for (const sec of sections) {
         sec.cols = Math.max(sec.head.length, ...sec.data.map(([, r]) => r.length));
         const used = c => (sec.head[c] || '').trim() || sec.data.some(([, r]) => (r[c] || '').trim());
@@ -2412,10 +2474,13 @@ function csvMacro(text) {
             catch (e) { problems.push(`Row ${sec.row}, column ${c + 1}: ${e.message}`); sec.after.push([]); }
         }
         if (!sec.data.length) problems.push(`Row ${sec.row}: a header with no rows under it`);
+        let inSection = 0;
         for (const [rowNo, r] of sec.data) {
+            steps.push({mark: [++done, total]});    // (the pad's progress screen: "Row 37 of 80")
+            inSection++;
             for (let c = 0; c < sec.cols; c++) {
                 try {
-                    const cell = csvCell(r[c] || '');
+                    const cell = csvCell(String(r[c] || '').replace(/\{ROW\}/gi, String(inSection)));     // {ROW}: this row's number
                     for (const s of cell) {             // (the pad types with a US keyboard layout: plain characters only)
                         const bad = s.text != null && [...s.text].find(ch => ch < ' ' || ch > '~');
                         if (bad) throw new Error(`the pad can't type “${bad}” (only the letters, numbers and symbols on a US keyboard)`);
@@ -2428,6 +2493,12 @@ function csvMacro(text) {
         sec.rows = sec.data.length;
         delete sec.data;
     }
+    for (const [rowNo, cells] of footers) {          // {FOOTER} rows: once, after all the rows
+        cells.forEach((cell, c) => {
+            try { steps.push(...csvCell(cell || '')); }
+            catch (e) { problems.push(`Row ${rowNo}, column ${c + 1}: ${e.message}`); }
+        });
+    }
     const merged = [];                      // text next to text joins; the same key again counts up
     for (const s of steps) {
         const p = merged[merged.length - 1];
@@ -2437,7 +2508,7 @@ function csvMacro(text) {
         else merged.push(s);
     }
     let seconds = 0;
-    for (const s of merged) seconds += s.delay != null ? s.delay : s.text != null ? s.text.length * 0.012 : 0.02 * (s.times || 1);
+    for (const s of merged) seconds += s.delay != null ? s.delay : s.text != null ? s.text.length * 0.012 : s.mark ? 0 : 0.02 * (s.times || 1);
     const first = sections[0];
     return {steps: merged, sections, rows: sections.reduce((n, s) => n + s.rows, 0), cols: first.cols, after: first.after, head: first.head, problems, seconds, sep};
 }
@@ -2450,6 +2521,7 @@ const CSV_SAMPLE = CSV_EXAMPLES.order[1];
 document.addEventListener('click', e => { const b = e.target.closest('[data-example]'); if (b) downloadText(...CSV_EXAMPLES[b.dataset.example]); });
 function openCsvHelp() {                    // Help, at the CSV guide
     document.querySelector('[data-view=helpView]').click();
+    $('helpCsv').open = true;               // (it's folded away under Macros)
     setTimeout(() => $('helpCsv').scrollIntoView({block: 'start'}), 0);
 }
 const stepWord = s => { const d = describe(s); return (d[1].length ? d[1].join('+') : d[0] === 'Wait' ? 'wait ' + s.delay + ' s' : d[0]) + (s.times > 1 ? ' ×' + s.times : ''); };
@@ -2672,12 +2744,72 @@ document.addEventListener('click', e => {
 });
 </script>
 <script>
+// ─── Starter layers: ready-made layers added with one click (Layers column, Starter layers…). Standard Windows / Office
+// shortcuts only; the meetings one says to check them against the meeting app. Added like a loaded layer (share.html). ───
+const k8 = keys => keys.concat(Array(8 - keys.length).fill(null)).slice(0, 8);
+const STARTERS = [
+    {name: 'EXCEL NAV', what: 'Moving round a workbook: top, last cell, sheets, filter, edit a cell, today\'s date, AutoSum.',
+     layer: {ember: 'layer', name: 'EXCEL NAV', keys: k8([
+         {label: 'Top', combo: ['CONTROL', 'HOME']}, {label: 'Last cell', combo: ['CONTROL', 'END']},
+         {label: 'Prev sheet', combo: ['CONTROL', 'PAGE_UP']}, {label: 'Next sheet', combo: ['CONTROL', 'PAGE_DOWN']},
+         {label: 'Filter', combo: ['CONTROL', 'SHIFT', 'L']}, {label: 'Edit cell', key: 'F2'},
+         {label: 'Today', combo: ['CONTROL', 'SEMICOLON']}, {label: 'Sum', combo: ['ALT', 'EQUALS']}]),
+         encoder: {label: 'Scroll', cw: {scroll: -3}, ccw: {scroll: 3}, accel: true}}},
+    {name: 'WINDOWS', what: 'Desktop, lock, Explorer, screenshot, clipboard history, Task Manager, switch window, Settings.',
+     layer: {ember: 'layer', name: 'WINDOWS', keys: k8([
+         {label: 'Desktop', combo: ['GUI', 'D']}, {label: 'Lock', combo: ['GUI', 'L']},
+         {label: 'Explorer', combo: ['GUI', 'E']}, {label: 'Snip', combo: ['GUI', 'SHIFT', 'S']},
+         {label: 'Clipboard', combo: ['GUI', 'V']}, {label: 'Task Mgr', combo: ['CONTROL', 'SHIFT', 'ESCAPE']},
+         {label: 'Switch', combo: ['ALT', 'TAB']}, {label: 'Settings', combo: ['GUI', 'I']}]),
+         encoder: {label: 'Volume', cw: {media: 'VOL_UP'}, ccw: {media: 'VOL_DN'}, accel: true}}},
+    {name: 'MEETINGS', what: 'Webex and Teams: mute, video / camera, Teams raise hand, plus the computer\'s mute. Check them against your meeting app.',
+     layer: {ember: 'layer', name: 'MEETINGS', keys: k8([
+         {label: 'Webex mute', combo: ['CONTROL', 'M']}, {label: 'Webex video', combo: ['CONTROL', 'SHIFT', 'V']},
+         null, {label: 'Mute all', media: 'MUTE'},
+         {label: 'Teams mute', combo: ['CONTROL', 'SHIFT', 'M']}, {label: 'Teams cam', combo: ['CONTROL', 'SHIFT', 'O']},
+         {label: 'Raise hand', combo: ['CONTROL', 'SHIFT', 'K']}, null]),
+         encoder: {label: 'Volume', cw: {media: 'VOL_UP'}, ccw: {media: 'VOL_DN'}, accel: true}}},
+    {name: 'MEDIA', what: 'Previous, play / pause, next, mute, Spotify, and volume on the encoder.',
+     layer: {ember: 'layer', name: 'MEDIA', keys: k8([
+         {label: 'Prev', media: 'PREV'}, {label: 'Play', media: 'PLAYPAUSE'}, {label: 'Next', media: 'NEXT'}, {label: 'Mute', media: 'MUTE'},
+         {label: 'Spotify', tool: 'spotify'}, null, null, null]),
+         encoder: {label: 'Volume', cw: {media: 'VOL_UP'}, ccw: {media: 'VOL_DN'}, accel: true}}},
+    {name: 'TOOLS', what: 'The pad\'s own: timer, counter, busy light, today\'s date, a line number that counts up, layer cards.',
+     layer: {ember: 'layer', name: 'TOOLS', keys: k8([
+         {label: 'Timer', tool: 'timer'}, {label: 'Counter', tool: 'counter'}, {label: 'Busy', tool: 'busy'}, {label: 'Cards', tool: 'layer_cards'},
+         {label: 'Date', stamp: 'MM/DD/YYYY'}, {label: 'Line no.', number: 'LINE'}, {label: '+30 days', stamp: 'MM/DD/YYYY +30'}, null]),
+         encoder: {label: 'Volume', cw: {media: 'VOL_UP'}, ccw: {media: 'VOL_DN'}, accel: true}}},
+];
+let startersOpen = false;
+function startersBox() {
+    const box = $('startersBox');
+    if (!box) return;
+    box.innerHTML = startersOpen ? `<div class="msg"><b>Starter layers</b> <span class="sub">(added as a new layer; change anything after)</span>
+        ${STARTERS.map((s, i) => `<div class="row" style="margin-top:6px;align-items:flex-start"><button class="btn small" type="button" data-starter="${i}">Add</button>
+          <span><b>${esc(s.name)}</b><br><span class="sub">${esc(s.what)}</span></span></div>`).join('')}
+        <div class="row" style="margin-top:6px"><button class="btn small" type="button" id="startersClose">Close</button></div></div>` : '';
+    box.querySelectorAll('[data-starter]').forEach(b => b.onclick = () => { addLayerData(STARTERS[+b.dataset.starter].layer, 'a starter'); });
+    if ($('startersClose')) $('startersClose').onclick = () => { startersOpen = false; startersBox(); };
+}
+$('startersBtn').addEventListener('click', () => { startersOpen = !startersOpen; startersBox(); });
+</script>
+<script>
 // ─── Secret pages: secret.json, encrypted to the pad's chip (AES-CTR, as FIRMWARE_04; keymap.py reads it) ───
 // {"mp1_secret": 1, "iv": hex, "data": base64}; inside: a JSON list of the pages (Ember layers, up to 4),
 // padded with spaces. On the pad "Secret pages" opens page 1 and the encoder turns the pages. The key comes from the connected pad ({"c": "skey"}), so the file can only be read or written with that
 // pad on the cable. In the editor the secret layers come after HOLD+KEY; any change saves the whole file (encrypted)
 // and the pad reads it again. A FIRMWARE_04 file is converted when the pad's keymap is (openold.html).
-const SECRETS = {list: [], locked: '', present: false, converted: false};     // list: the pages, in order
+const SECRETS = {list: [], locked: '', present: false, converted: false,     // list: the pages, in order
+    pin: null, needPin: false, pinNote: '', pinForm: false};                   // pin: the PIN, once typed here (needPin: asked for)
+const PIN_OK = /^[1-8]{4,8}$/;              // (the pad's keys 1-8 type the digits)
+// the key for pages with a PIN (keymap.pin_key on the pad): "MP1 PIN " + the digits, one AES block encrypted with the
+// chip's key (AES-CBC with a zero IV gives the same first block as the pad's ECB)
+async function pinKey(base, pin) {
+    const block = new TextEncoder().encode(('MP1 PIN ' + pin + '        ').slice(0, 16));
+    const k = await crypto.subtle.importKey('raw', base, 'AES-CBC', false, ['encrypt']);
+    return new Uint8Array(await crypto.subtle.encrypt({name: 'AES-CBC', iv: new Uint8Array(16)}, k, block)).slice(0, 16);
+}
+const hasPin = text => { try { return JSON.parse(text).pin === true; } catch (e) { return false; } };
 const MAX_SECRET = 4;
 const renumberSecrets = () => SECRETS.list.forEach((L, i) => { L.secret = i + 1; });
 const hexBytes = h => Uint8Array.from((h || '').match(/../g) || [], x => parseInt(x, 16));
@@ -2702,12 +2834,12 @@ async function secretOpen(text, key) {
     if (!Array.isArray(list)) throw new Error('not a list');
     return list;
 }
-async function secretText(list, key) {
+async function secretText(list, key, pin) {
     let bytes = new TextEncoder().encode(JSON.stringify(list));
     const pad = (16 - bytes.length % 16) % 16;                  // (spaces: still valid JSON)
     if (pad) { const p = new Uint8Array(bytes.length + pad).fill(32); p.set(bytes); bytes = p; }
     const iv = crypto.getRandomValues(new Uint8Array(16));
-    return JSON.stringify({mp1_secret: 1, iv: bytesHex(iv), data: bytesB64(await aesCtr(key, iv, bytes, true))}) + '\n';
+    return JSON.stringify(Object.assign({mp1_secret: 1}, pin ? {pin: true} : {}, {iv: bytesHex(iv), data: bytesB64(await aesCtr(key, iv, bytes, true))})) + '\n';
 }
 // an old (FIRMWARE_04) secret layer -> Ember (the same converter as the keymap's)
 function secretFromOld(old, n) {
@@ -2727,7 +2859,7 @@ const secretLayer = (n, data) => data ? {secret: n, file: null, data} : null;
 
 // read the pad's secret.json (after its keymap): SECRETS.list
 async function loadSecrets(oldText) {
-    Object.assign(SECRETS, {list: [], locked: '', present: false, converted: false});
+    Object.assign(SECRETS, {list: [], locked: '', present: false, converted: false, needPin: false});
     let text = oldText;
     if (text == null) {
         try { text = await Link.readText('secret.json'); }
@@ -2735,8 +2867,13 @@ async function loadSecrets(oldText) {
     }
     SECRETS.present = true;
     let list;
-    try { list = await secretOpen(text, await padSecretKey()); }
-    catch (e) { SECRETS.locked = 'secret.json can\'t be opened with this pad (made on another one?). It\'s left as it is.'; return; }
+    if (hasPin(text) && !SECRETS.pin) { SECRETS.needPin = true; return; }          // (secretBox asks for it)
+    try { list = await secretOpen(text, hasPin(text) ? await pinKey(await padSecretKey(), SECRETS.pin) : await padSecretKey()); }
+    catch (e) {
+        if (hasPin(text)) { SECRETS.pin = null; SECRETS.needPin = true; SECRETS.pinNote = 'That isn\'t the PIN.'; return; }
+        SECRETS.locked = 'secret.json can\'t be opened with this pad (made on another one?). It\'s left as it is.'; return;
+    }
+    SECRETS.pinNote = '';
     for (const d of list) {                 // (an old file's Secret 1 and Secret 2 become pages 1 and 2)
         if (!d || SECRETS.list.length >= MAX_SECRET) continue;
         if (d.ember !== 'layer') SECRETS.converted = true;
@@ -2746,8 +2883,8 @@ async function loadSecrets(oldText) {
 }
 // write them all (encrypted), then the pad reads its keymap again
 async function saveSecrets() {
-    const key = await padSecretKey();
-    const text = await secretText(SECRETS.list.map(L => L.data), key);
+    const base = await padSecretKey(), pin = SECRETS.pin;
+    const text = await secretText(SECRETS.list.map(L => L.data), pin ? await pinKey(base, pin) : base, !!pin);
     Link.send({c: 'sync', on: true});
     try {
         await Link.writeText('secret.json', text);
@@ -2786,16 +2923,121 @@ async function secretsChanged() {
     liveBar();
     pump();
 }
+// ─── the PIN pad: the pad's 8 keys as they sit (two rows of four, no numbers: you remember the pattern). The pad's own
+// keys work too while it shows (link "pinpad": the pad sends the presses here and types nothing). 'set': twice, to
+// check; 'open': to show the secret pages here. ───
+const PINPAD = {mode: null, digits: '', first: '', note: ''};
+function pinPadOpen(mode) {
+    Object.assign(PINPAD, {mode, digits: '', first: '', note: mode === 'open' ? 'Enter the PIN' : 'Press a new PIN: 4-8 keys'});
+    pinPadSync();
+    secretBox();
+}
+function pinPadClose(tellPad = true) {
+    PINPAD.mode = null;
+    PINPAD.digits = PINPAD.first = '';
+    if (tellPad && Link.port) Link.send({c: 'pinpad', on: false});
+    secretBox();
+}
+function pinPadSync() { if (Link.port && PINPAD.mode) Link.send({c: 'pinpad', on: true, dots: PINPAD.digits.length, note: PINPAD.note}); }
+function pinPadPress(k) {
+    if (PINPAD.digits.length >= 8) return;
+    PINPAD.digits += String(k + 1);
+    pinPadSync(); secretBox();
+}
+function pinPadBack() { PINPAD.digits = PINPAD.digits.slice(0, -1); pinPadSync(); secretBox(); }
+async function pinPadEnter() {
+    const d = PINPAD.digits;
+    if (d.length < 4) { PINPAD.note = 'At least 4 keys'; pinPadSync(); secretBox(); return; }
+    if (PINPAD.mode === 'open') {
+        SECRETS.pin = d;
+        pinPadClose();
+        await loadSecrets();
+        if (SECRETS.needPin) { pinPadOpen('open'); PINPAD.note = 'That isn\'t the PIN'; pinPadSync(); secretBox(); return; }
+        renderEditor();
+    } else if (!PINPAD.first) {
+        Object.assign(PINPAD, {first: d, digits: '', note: 'Again, to check'});
+        pinPadSync(); secretBox();
+    } else if (d !== PINPAD.first) {
+        Object.assign(PINPAD, {first: '', digits: '', note: 'They didn\'t match: start again'});
+        pinPadSync(); secretBox();
+    } else {
+        SECRETS.pin = d;
+        pinPadClose();
+        secretsChanged();
+    }
+}
+function pinPadHtml() {
+    const n = PINPAD.digits.length;
+    return `<div class="msg pinpad"><b>${esc(PINPAD.note)}</b>
+        <div class="pinkeys">${[0, 1, 2, 3, 4, 5, 6, 7].map(k => `<button class="pinkey" type="button" data-pk="${k}" aria-label="Key ${k + 1}"></button>`).join('')}</div>
+        <div class="pindots" aria-label="${n} pressed">${'●'.repeat(n)}${'○'.repeat(Math.max(0, 4 - n))}</div>
+        <div class="row"><button class="btn small" type="button" data-pinact="back">Back</button>
+          <button class="btn small main" type="button" data-pinact="ok">OK</button>
+          <button class="btn small" type="button" data-pinact="cancel">Cancel</button></div>
+        <span class="sub">Click the keys here, or press them on the pad itself (it types nothing while this shows).</span></div>`;
+}
+function pinPadWire(el) {
+    el.querySelectorAll('[data-pk]').forEach(b => b.onclick = () => pinPadPress(+b.dataset.pk));
+    el.querySelectorAll('[data-pinact]').forEach(b => b.onclick = () => {
+        const a = b.dataset.pinact;
+        if (a === 'back') pinPadBack(); else if (a === 'ok') pinPadEnter(); else pinPadClose();
+    });
+}
+Link.on(m => {
+    if (m.t === 'hello' && $('editor') && !$('editor').hidden) secretBox();      // (the pad read its keymap again)
+    if (!PINPAD.mode) return;
+    if (m.t === 'pinkey') pinPadPress(m.k);
+    else if (m.t === 'pinback') pinPadBack();
+    else if (m.t === 'pinenter') pinPadEnter();
+    else if (m.t === 'pinclose') pinPadClose(false);
+    else if (m.t === 'closed') pinPadClose(false);
+});
+
 // the Layers column: + Secret layer / why they can't be shown
 function secretBox() {
     const box = $('secretBox');
     if (!box) return;
+    if (SECRETS.needPin && Link.port) {         // pages with a PIN: asked once here (as the pad asks once after power-up)
+        box.innerHTML = PINPAD.mode === 'open' ? pinPadHtml()
+            : `<div class="msg">Secret pages: locked with a PIN. <button class="btn small" type="button" id="pinAsk">Enter the PIN…</button>
+               <span class="sub bad">${esc(SECRETS.pinNote)}</span></div>`;
+        if ($('pinAsk')) $('pinAsk').onclick = () => pinPadOpen('open');
+        pinPadWire(box);
+        return;
+    }
+    // the page has secret pages the pad didn't load (it says why): read them again without a replug
+    const p = Link.pad;
+    const unloaded = p && SECRETS.list.length && p.secret_pages === 0 && !p.secret_pin && !KM.pending;
     const free = !SECRETS.locked && SECRETS.list.length < MAX_SECRET && Link.port && !KM.pending;
-    box.innerHTML = SECRETS.locked ? `<div class="msg warn">Secret pages: ${esc(SECRETS.locked)}</div>`
+    box.innerHTML = (unloaded ? `<div class="msg warn">The pad hasn't loaded its secret pages (${esc(p.secret_note || '?')}).
+          <button class="btn small" type="button" id="secretReload">Reload them</button></div>` : '')
+        + (SECRETS.locked ? `<div class="msg warn">Secret pages: ${esc(SECRETS.locked)}</div>`
         : SECRETS.converted ? '<div class="msg warn">The secret layers are from the old firmware: converted to pages here. <button class="btn small" type="button" id="secretSave">Save them to the pad</button></div>'
-        : free ? '<button class="btn small" type="button" id="secretAdd" title="The Secret pages pad function (a gesture or a key) opens page 1; the encoder turns the pages. Never listed on the pad or sent to the player.">+ Secret page</button>' : '';
+        : free ? '<button class="btn small" type="button" id="secretAdd" title="The Secret pages pad function (a gesture or a key) opens page 1; the encoder turns the pages. Never listed on the pad or sent to the player.">+ Secret page</button>' : '');
+    if ($('secretReload')) $('secretReload').onclick = async () => {
+        $('secretReload').disabled = true;
+        const answer = Link.waitFor(m => m.t === 'reloaded', 10000);
+        Link.send({c: 'reload', show: Link.pad && !Link.pad.secret ? Link.pad.layer : null});
+        await answer;
+        await Link.waitFor(m => m.t === 'hello', 3000);
+        secretBox();
+    };
     if ($('secretAdd')) $('secretAdd').onclick = addSecret;
     if ($('secretSave')) $('secretSave').onclick = secretsChanged;
+    // the PIN: optional; set, change or remove it (the pad asks for it the first time after it's plugged in)
+    if (!SECRETS.locked && SECRETS.list.length && Link.port && !KM.pending) {
+        const pinRow = document.createElement('div');
+        pinRow.className = 'row wrap';
+        pinRow.style.marginTop = '6px';
+        pinRow.innerHTML = PINPAD.mode === 'set' ? pinPadHtml()
+            : `<span class="sub">${SECRETS.pin ? 'PIN: on (the pad asks once after it\'s plugged in)' : 'PIN: off'}</span>
+               <button class="btn small" type="button" id="pinForm">${SECRETS.pin ? 'Change PIN…' : 'Set a PIN…'}</button>
+               ${SECRETS.pin ? '<button class="btn small" type="button" id="pinOff">Remove the PIN</button>' : ''}`;
+        box.appendChild(pinRow);
+        if ($('pinForm')) $('pinForm').onclick = () => pinPadOpen('set');
+        if ($('pinOff')) $('pinOff').onclick = () => { SECRETS.pin = null; secretsChanged(); };
+        pinPadWire(pinRow);
+    }
 }
 </script>
 <script>
@@ -3124,8 +3366,10 @@ const SET_HELP = {
     click_single: 'One click of the encoder: a layer list (the layer picker, layer keys or layer cards).', click_double: 'Two quick clicks.', click_triple: 'Three quick clicks.',
     hold_turn_right: 'Hold the encoder and turn it right.', hold_turn_left: 'Hold the encoder and turn it left.',
     encoder_reverse: 'Swap the turn directions.',
-    repeat_speed: 'How fast a held key repeats (keys with Repeat while held).', key_lines: 'The lines between the keys on the screen.',
-    screen_dim_minutes: 'Dims the screen after this long without use (0 = never).', screen_off_minutes: 'Turns the screen off (0 = never).',
+    repeat_speed: 'How fast a held key repeats (keys with Repeat while held).',
+    type_speed: 'How fast text and macros are typed. Careful and Slow pause after each character and between steps, for websites that drop characters. A key can have its own.', key_lines: 'The lines between the keys on the screen.',
+    screen_dim_minutes: 'Dims the screen after this long without use (0 = never).',
+    idle_screen: 'At the dim time: dim the screen, or show a bouncing clock (it drifts round the screen so nothing burns in). The first key or turn only wakes it.', screen_off_minutes: 'Turns the screen off (0 = never).',
     lock_boxes: 'The C and N boxes on the top row while Caps Lock / Num Lock are on.',
     light_scene: 'What the lights do (a layer can have its own).', light_color1: 'The scene\'s color.', light_color2: 'Its second color (scenes that use two).',
     light_level: 'Brightness, 1-10.', lights_asleep: 'Keep the lights on while the screen is off.',
@@ -3133,7 +3377,7 @@ const SET_HELP = {
     secret_lock_seconds: 'A secret layer locks again after this long without use (0 = never).', jiggle_at_start: 'Start with the mouse jiggle on.',
 };
 const SET_WORDS = {grid: 'Grid', shelves: 'Shelves', boxes: 'Boxes', dotted: 'Dotted', slow: 'Slow', normal: 'Normal', fast: 'Fast',
-    off: 'Off', keys: 'Key clicks', everything: 'Everything'};
+    off: 'Off', keys: 'Key clicks', everything: 'Everything', careful: 'Careful', dim: 'Dim', clock: 'Bouncing clock'};
 const SOUND_PARTS = [['Start-up', 'Boot'], ['Changing layers', 'Layers'], ['Key clicks', 'Keys'], ['Alarms (timer, reminders)', 'Alarms']];     // (settings.py SOUND_PARTS)
 const SETQ = {waiting: [], busy: false, state: 'idle', note: ''};
 const setDefault = n => PADLIST.settings[n].default;
