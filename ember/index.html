@@ -30,7 +30,7 @@ footer { color: var(--muted); font-size: .88em; margin-top: 28px; }
 <body>
 <div class="wrap">
   <h1>MP1 <span>Ember</span></h1>
-  <p class="lead">Firmware, page and phone app for the MP1 macropad. Ember 01.3.</p>
+  <p class="lead">Firmware, page and phone app for the MP1 macropad. Ember 01.4.</p>
 
   <div class="card">
     <h2>Open the page</h2>
@@ -42,15 +42,28 @@ footer { color: var(--muted); font-size: .88em; margin-top: 28px; }
   </div>
 
   <div class="card">
-    <h2>Update a pad to Ember (phone)</h2>
+    <h2>Update a pad (computer)</h2>
+    <ol>
+      <li>Plug the pad straight into the computer and open the page in <b>Chrome or Edge</b>.</li>
+      <li>Open the <b>Update</b> tab and click <b>Check the pad</b>: it saves a backup to Downloads and shows what it will convert.</li>
+      <li>Tick <b>I understand</b> and click <b>Wipe and update</b>. The page asks for the pad's port, then for its <b>RPI-RP2</b> drive
+        (or saves two files for you to drag onto it).</li>
+    </ol>
+    <a class="btn" href="mp1_ember.html">Open MP1 Ember</a>
+    <p class="sub">Works from any MP1 firmware. Older Ember releases can be picked there too.</p>
+  </div>
+
+  <div class="card">
+    <h2>Update a pad (phone)</h2>
     <ol>
       <li>Install the <b>MP1 app</b> on an Android phone (allow installing from this source when the phone asks).</li>
-      <li>Plug the pad into the phone with a USB-C cable (or an OTG adapter) and open the app.</li>
+      <li>Plug the pad into the phone with a USB-C cable (or an OTG adapter), open the app and its <b>Update</b> tab.</li>
       <li>Tap <b>Check the pad</b>: it saves a backup to the phone's Downloads and shows what it will convert.</li>
       <li>Tap <b>Wipe and update</b>. About a minute later the pad starts on Ember, with its keymap, secret layers, settings and wiring.</li>
     </ol>
     <a class="btn" href="MP1.apk">Download the MP1 app</a>
-    <p class="sub">Works from any MP1 firmware. Already have the MP1 app? This one installs over it.</p>
+    <p class="sub">The app shows this website's MP1 Ember page (keys, settings and updates), with a copy built in for when
+      you're offline. It lets you know when a new Ember is out. Already have the MP1 app? This one installs over it.</p>
   </div>
 
   <div class="card">

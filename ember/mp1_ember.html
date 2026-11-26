@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- the MP1 phone app shows this page from the website when it has this (1: it works with app 1.4's bridge) -->
+<meta name="mp1-app" content="1">
 <title>MP1 Ember</title>
 <style>
 /* MP1 Ember page. Layout "A, three columns" (NOTES/PAGE_PLAN.md): layers | pad screen + encoder | key panel.
@@ -200,6 +202,55 @@ details.csvguide[open] > summary { margin-bottom: 8px; border-bottom: 1px solid 
 input[type="checkbox"] { accent-color: var(--sel); }
 ::selection { background: color-mix(in srgb, var(--sel) 35%, transparent); }
 @media (max-width: 640px) { .setrow { grid-template-columns: 1fr auto; } .sethelp { grid-column: 1 / 3; } .setrow > div { grid-column: 1 / 3; } }
+/* Help and Update show over the other views (start.html: setOverlay) */
+body.over > main:not(#helpView):not(#updateView) { display: none !important; }
+/* The Update tab (update_tab.html; its steps come from phone/update.html, which writes the phone page's classes) */
+.fu { max-width: 720px; }
+.fu dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; }
+.fu dt { color: var(--muted); } .fu dd { margin: 0; }
+.fu .hint { color: var(--muted); font-size: 13px; margin: 4px 0; }
+.fu .good { color: var(--good); } .fu .bad { color: var(--bad); }
+.fu .warn { padding: 10px 12px; border-radius: 8px; background: var(--chip); border-left: 3px solid var(--warn); font-size: 13px; margin: 8px 0; }
+.fu .rows > div { padding: 8px 0; border-top: 1px solid var(--line); }
+.fu .rows > div:first-child { border-top: 0; }
+.fu .bar { height: 8px; background: var(--chip); border-radius: 4px; overflow: hidden; margin: 8px 0 2px; }
+.fu .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--sel), var(--accent2)); transition: width .2s; }
+.fu #fuOut button { border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 7px 14px; cursor: pointer; margin: 8px 8px 0 0; }
+.fu #fuOut button.primary { background: linear-gradient(135deg, var(--sel), color-mix(in srgb, var(--sel) 70%, var(--accent2))); border-color: var(--sel); color: var(--sel-ink); font-weight: 700; }
+.fu button:disabled { opacity: .45; cursor: default; }
+.fu label.pick { display: grid; gap: 4px; color: var(--muted); font-size: 13px; }
+.fu label.pick select { color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 7px 10px; font: inherit; max-width: 100%; }
+.fu .warn label.pick { display: flex; gap: 8px; align-items: center; margin-top: 8px; color: var(--fg); }
+.fu details summary { cursor: pointer; }
+#newFw button { border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 5px 14px; cursor: pointer; margin-top: 8px; }
+/* In the MP1 app (appbridge.html): what a phone can't do */
+html.inapp [data-view="spotifyView"], html.inapp [data-open="folder"] { display: none !important; }
+/* A phone (the MP1 app, or a narrow window): the top bar in two rows (tabs scroll sideways), one column, the whole page
+   scrolls; the pad's screen first, then the layers as a strip, then the selected key. Bigger touch targets. */
+@media (max-width: 860px) {
+  html, body { height: auto; }
+  body { grid-template-rows: auto 1fr; grid-template-columns: minmax(0, 1fr); min-height: 100%; }
+  .top { flex-wrap: wrap; gap: 6px 12px; padding: 8px 12px 0; position: sticky; top: 0; z-index: 30; }
+  .conn { gap: 8px; }
+  .tabs { order: 3; width: calc(100% + 24px); margin: 0 -12px; padding: 0 12px 6px; overflow-x: auto; scrollbar-width: none; }
+  .tabs button { flex: none; padding: 9px 14px; }
+  #themeMenu { right: 8px; top: 100%; width: min(300px, calc(100vw - 16px)); }
+  .cols { grid-template-columns: minmax(0, 1fr); padding: 12px; gap: 12px; }
+  .cols > .center { order: 1; padding-top: 4px; gap: 12px; }
+  .cols > .panel:first-child { order: 2; }
+  .cols > #keyPanel { order: 3; }
+  .scroll { overflow: visible; }
+  .center > .sub { text-align: center; }
+  .oled { padding: 8px; border-radius: 10px; width: 100%; max-width: 528px; }
+  .oled canvas { width: 100%; height: auto; }
+  .thumbs { grid-auto-flow: column; grid-auto-columns: 144px; overflow-x: auto; padding-bottom: 6px; }
+  .thumb canvas { width: 144px; height: 72px; }
+  .page { padding: 12px; overflow: visible; }
+  .empty { padding: 32px 16px; }
+  .btn { min-height: 38px; }
+  .frow { grid-template-columns: minmax(0, 1fr) 60px auto; gap: 6px; }
+  .toast { top: 12px; }
+}
 </style>
 </head>
 <body>
@@ -211,6 +262,7 @@ input[type="checkbox"] { accent-color: var(--sel); }
     <button type="button" data-view="filesView">Files</button>
     <button type="button" data-view="playerView">Player</button>
     <button type="button" data-view="spotifyView">Spotify</button>
+    <button type="button" data-view="updateView">Update</button>
     <button type="button" data-view="helpView">Help</button>
   </nav>
   <div class="conn"><span class="dot" id="connDot"></span><span id="connText">Not connected</span>
@@ -260,7 +312,7 @@ input[type="checkbox"] { accent-color: var(--sel); }
 <input type="file" id="sharePick" hidden>
 <main id="helpView" class="page help" hidden>
 <h2>Help</h2>
-<p class="sub">MP1 Ember: the pad and this page. Everything here works on Chrome or Edge on a computer.</p>
+<p class="sub">MP1 Ember: the pad and this page. Everything here works on Chrome or Edge on a computer, and in the MP1 phone app (Android).</p>
 
 <section class="panel"><h3>Connecting</h3>
 <p>Plug the pad in and click <b>Connect…</b>, then pick its port. If the page says the port didn't answer, you picked the
@@ -555,6 +607,21 @@ then <b>Prev</b>, <b>Play / Pause</b>, <b>Next</b> and <b>Mute</b>. The encoder 
 <p>The page needs to be open and signed in to Spotify (the Spotify tab: your own free Spotify key, once; the account needs Premium).
 When Spotify plays on this computer, the keys and the volume are the computer's own media keys; anywhere else (your phone, a
 speaker), they go through Spotify. The page asks once whether a computer it sees is this one.</p></section>
+
+<section class="panel"><h3>Updating the pad</h3>
+<p>The <b>Update</b> tab puts a new MP1 Ember on the pad, from any firmware (even one that doesn't connect). Pick the firmware
+(the newest release is picked; older releases and <b>Use my own firmware file…</b> warn first), then <b>Check the pad</b>. It saves
+a full backup to Downloads, converts your keymap, secret pages and settings, and shows what it will do. Nothing changes until
+<b>Wipe and update</b>. <b>Back up only</b> just saves the backup.</p>
+<ul>
+<li><b>On a computer</b> (Chrome or Edge): plug the pad straight in. The page asks for the pad's port (pick the other one if it
+says the console didn't answer), then the pad restarts as a drive called <b>RPI-RP2</b>: choose that drive. If the browser won't
+open it, <b>Save the two files to drag in myself…</b> and drag them onto RPI-RP2, the one marked 1 first.</li>
+<li><b>On a phone:</b> the MP1 app does the same over USB, and tells you when a new release is out. The app shows this page
+from the website (always the newest), or its own copy when there's no internet.</li>
+<li><b>If an update stops</b> with the pad as the RPI-RP2 drive, <b>Restore from a backup…</b> (in the Update tab) finishes it
+with the backup it saved. To get there by hand, unplug the pad and hold the board's BOOT button while you plug it back in.</li>
+</ul></section>
 
 <section class="panel"><h3>Older keymaps and backups</h3>
 <p>A pad with a keymap from FIRMWARE_03 / 04 (or older) shows <b>Convert it</b>. <b>Open a folder…</b> opens a backup of a pad's
@@ -918,7 +985,7 @@ const Link = {
     // A program name can't be started from a page: those go to the Run box. The browser may block the first one as a
     // pop-up (start.html says how to allow it).
     openHere(url) {
-        if (!OPENABLE.test(url)) return false;
+        if (!OPENABLE.test(url) || window.MP1Android) return false;     // (in the phone app: not on the phone)
         const w = window.open(url, '_blank');
         if (w) { try { w.opener = null; } catch (e) { /* cross-origin already */ } }
         return !!w;
@@ -937,6 +1004,82 @@ const Link = {
         });
     },
 };
+</script>
+<script>
+// ─── Inside the MP1 Android app: its USB serial (window.MP1Android, MainActivity.java) dressed up as Web Serial
+// ports, so link.html (and the update's console) work the same as in Chrome. From FIRMWARE_04's phone page. ───
+const APP = window.MP1Android || null;
+if (APP) window.MP1Serial = (() => {
+    const known = new Map();                    // key -> port object (the same one each time)
+    const handlers = {connect: [], disconnect: []};
+    let permWaiter = null;
+    class AppPort {
+        constructor(info) { this.key = info.key; this.info = info; this.readable = this.writable = null; this.ctl = null; }
+        getInfo() { return {usbVendorId: this.info.vid, usbProductId: this.info.pid}; }
+        async open() {
+            if (!APP.open(this.key)) throw new Error('could not open the port');
+            const self = this;
+            this.readable = new ReadableStream({start(c) { self.ctl = c; }, cancel() { self.ctl = null; }});
+            this.writable = new WritableStream({write(chunk) { if (!APP.write(self.key, bytesB64(chunk))) throw new Error('write failed'); }});
+        }
+        async setSignals(s) { if ('dataTerminalReady' in s) APP.setDtr(this.key, !!s.dataTerminalReady); }
+        async close() { APP.close(this.key); this.end(); }
+        end() {
+            const c = this.ctl;
+            this.ctl = null;
+            this.readable = this.writable = null;
+            if (c) try { c.close(); } catch (e) { /* already */ }
+        }
+    }
+    const list = () => JSON.parse(APP.ports()).map(info => {
+        if (!known.has(info.key)) known.set(info.key, new AppPort(info));
+        const p = known.get(info.key);
+        p.info = info;
+        return p;
+    });
+    return {
+        async getPorts() { return list().filter(p => p.info.perm); },
+        // Android asks "Allow MP1 to access the macropad?" (once per plug-in, or never with "always")
+        async allow() {
+            const r = APP.askPermission();
+            if (r === 'none') throw Object.assign(new Error('No macropad plugged in'), {name: 'NotFoundError'});
+            if (r === 'ok') return true;
+            return new Promise(resolve => { permWaiter = resolve; });
+        },
+        // the same for the update drive (RPI-RP2, the RP2040's boot ROM)
+        async allowBoot() {
+            const r = APP.askBootPermission();
+            if (r !== 'asked') return r === 'ok';
+            return new Promise(resolve => { permWaiter = resolve; });
+        },
+        addEventListener(type, fn) { (handlers[type] || []).push(fn); },
+        _perm(ok) { if (permWaiter) { permWaiter(ok); permWaiter = null; } },
+        _data(key, s) { const p = known.get(key); if (p && p.ctl) p.ctl.enqueue(b64Bytes(s)); },
+        _gone(key) { const p = known.get(key); if (!p) return; p.end(); handlers.disconnect.forEach(fn => fn({target: p})); },
+        _attached() { handlers.connect.forEach(fn => fn({})); },
+    };
+})();
+</script>
+<script>
+// ─── Saving and copying, the same in a browser and in the MP1 Android app (APP: phone/serial.html). In the app a
+// saved file goes into the phone's Downloads (a page's download link does nothing there) and copying uses Android's
+// clipboard. The app hides what can't work on a phone: Spotify (its sign-in opens a window), Open a folder…. ───
+if (APP) document.documentElement.classList.add('inapp');
+async function saveBytes(name, bytes, mime = 'application/octet-stream') {
+    if (APP && APP.saveFile) { const why = APP.saveFile(name, bytesB64(bytes), mime); if (why) throw new Error(why); return; }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([bytes], {type: mime}));
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+const savePhone = saveBytes;                // (update.html's name for it)
+async function copyText(text) {
+    if (APP && APP.copyText) { if (APP.copyText(text)) return; throw new Error('the phone didn\'t allow copying'); }
+    await navigator.clipboard.writeText(text);
+}
+// which copy of this page is showing (the app loads the website's, or its own when that can't be reached)
+const PAGE_FROM = !APP ? '' : location.protocol === 'file:' ? 'the copy built into the app' : 'the website';
 </script>
 <script>
 // ─── The keymap: the Ember files (NOTES/KEYMAP_FORMAT.md), read from the pad over the Link ───
@@ -2678,11 +2821,7 @@ function csvBuilder(box, text) {
     host.scrollIntoView({block: 'nearest'});
 }
 function downloadText(name, text) {
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([text], {type: 'text/plain'}));
-    a.download = name;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    saveBytes(name, new TextEncoder().encode(text), 'text/plain').catch(e => toast('Couldn\'t save ' + name + ': ' + e.message, 'bad'));
 }
 </script>
 <script>
@@ -2733,7 +2872,7 @@ function toast(text, kind) {
 async function copyKey() {
     const key = keyOf(SEL.layer, SEL.key);
     if (!key) return toast('That key is empty: nothing to copy.');
-    try { await navigator.clipboard.writeText(keyText(key)); toast('Copied “' + key.label + '”: paste it into Webex or an email. ' + SHARE_WARN); }
+    try { await copyText(keyText(key)); toast('Copied “' + key.label + '”: paste it into Webex or an email. ' + SHARE_WARN); }
     catch (e) { toast('The browser didn\'t allow copying: use Save key… instead.', 'bad'); }
 }
 function saveKey() {
@@ -2755,7 +2894,7 @@ function putKey(li, k, key, from) {
 async function copyLayer() {
     const L = kmAll()[SEL.layer];
     if (!L || L.hold) return;
-    try { await navigator.clipboard.writeText(layerText(L.data)); toast('Copied the layer ' + L.data.name + '. ' + SHARE_WARN); }
+    try { await copyText(layerText(L.data)); toast('Copied the layer ' + L.data.name + '. ' + SHARE_WARN); }
     catch (e) { toast('The browser didn\'t allow copying: use Save layer… instead.', 'bad'); }
 }
 function saveLayer() {
@@ -3744,11 +3883,8 @@ $('filesView').addEventListener('click', async e => {
         const p = t.dataset.fget;
         filesNote('Reading ' + p + '…');
         try {
-            const bytes = await Link.readBytes(p), a = document.createElement('a');
-            a.href = URL.createObjectURL(new Blob([bytes]));
-            a.download = p.split('/').pop();
-            a.click();
-            setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+            const bytes = await Link.readBytes(p);
+            await saveBytes(p.split('/').pop(), bytes);
             filesNote('Downloaded ' + p + ' (' + kb(bytes.length) + ').', 'good');
         } catch (err) { filesNote(err.message, 'bad'); }
     } else if (t.dataset.fdel != null) {
@@ -4853,12 +4989,1074 @@ async function savePending() {
 }
 </script>
 <script>
+// ─── The phone's full update: a FAT drive image of the pad's files, sent with the CircuitPython firmware as two
+// UF2 files through the RP2040's boot ROM (always there: it can't be overwritten), so the firmware, the wipe and
+// the files land in one go, from any state. From FIRMWARE_04's phone page (tested on the pads), unchanged. No page
+// parts are used in here: tools/dev/tests/phone_image.mjs runs it on a computer. ───
+const FS_BASE = 0x10100000;             // the CIRCUITPY drive on an RP2040: 1 MB in (CircuitPython's
+                                        // 1020 KB firmware + 4 KB NVM come first)
+const UF2_FAMILY = 0xE48BFF56;          // RP2040
+const STOCK_BOOT = {'boot.bmp': '0ad955196ece9536d99051ee77040edf57a603f4', 'startup.bmp': '16fc95913f124a0112d736a4cae48cee4666c501'};
+
+// a zip's files (stored or deflated)
+function readZipBytes(buf) {
+    const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+    let end = -1;
+    for (let i = buf.length - 22; i >= Math.max(0, buf.length - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50) { end = i; break; }
+    if (end < 0) throw new Error('not a zip file');
+    const count = dv.getUint16(end + 10, true), out = [];
+    let p = dv.getUint32(end + 16, true);
+    for (let n = 0; n < count; n++) {
+        if (dv.getUint32(p, true) !== 0x02014b50) throw new Error('the zip is damaged');
+        const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true), size = dv.getUint32(p + 24, true);
+        const nlen = dv.getUint16(p + 28, true), xlen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true), local = dv.getUint32(p + 42, true);
+        const name = new TextDecoder().decode(buf.subarray(p + 46, p + 46 + nlen)).replace(/\\/g, '/');
+        p += 46 + nlen + xlen + clen;
+        if (name.endsWith('/')) continue;
+        const start = local + 30 + dv.getUint16(local + 26, true) + dv.getUint16(local + 28, true);
+        out.push({name, method, size, data: buf.subarray(start, start + csize)});
+    }
+    return out;
+}
+async function unzipEntry(e) {
+    if (e.method === 0) return e.data;
+    if (e.method !== 8) throw new Error(`${e.name} is packed in a way the page can't read`);
+    const stream = new Blob([e.data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+// An update package (tools/cpbuild/frozen_drive.py): mp1_package.json, firmware.uf2, drive/...
+async function readPackage(bytes, source) {
+    const entries = readZipBytes(bytes);
+    const get = name => entries.find(e => e.name === name);
+    const man = get('mp1_package.json');
+    let info;
+    try { info = JSON.parse(new TextDecoder().decode(await unzipEntry(man))); } catch (e) { info = null; }
+    if (!info || !info.mp1_package || !get(info.uf2)) throw new Error('not an MP1 update package (no mp1_package.json / firmware in it)');
+    const drive = [];
+    for (const e of entries) if (e.name.startsWith('drive/') && e.name.length > 6) drive.push({path: e.name.slice(6), data: await unzipEntry(e)});
+    if (!drive.some(f => f.path === 'code.py') || !drive.some(f => f.path === 'boot.py')) throw new Error('the package has no code.py / boot.py');
+    return {info, source, uf2: await unzipEntry(get(info.uf2)), drive};
+}
+
+// an old wiring.py -> wiring.json (null if it can't be read with confidence)
+function wiringFromPy(text) {
+    const OLD = {ROWS: 'rows', COLS: 'cols', ENC_A: 'encoder_a', ENC_B: 'encoder_b', ENC_SW: 'encoder_button', I2C_SDA: 'i2c_sda', I2C_SCL: 'i2c_scl',
+                 OLED_ADDRESS: 'oled_address', I2C_FREQUENCY: 'i2c_frequency', LED_STRIP_PIN: 'led_strip', BUZZER_PIN: 'buzzer'};
+    const out = {};
+    for (const [old, key] of Object.entries(OLD)) {
+        const m = new RegExp('^\\s*' + old + '\\s*=\\s*([^#\\n]+)', 'm').exec(text);
+        if (!m) continue;
+        const v = m[1].trim();
+        if (/^[\[(]/.test(v)) out[key] = [...v.matchAll(/GP(\d+)/g)].map(x => 'GP' + x[1]);
+        else if (/GP\d+/.test(v)) out[key] = 'GP' + /GP(\d+)/.exec(v)[1];
+        else if (v === 'None') out[key] = null;
+        else if (/^0x[0-9a-f]+$/i.test(v)) out[key] = v;
+        else if (/^\d+$/.test(v)) out[key] = key === 'oled_address' ? '0x' + (+v).toString(16).toUpperCase() : +v;
+        else return null;
+    }
+    // wiring.py files are older than the add-ons: one it doesn't name isn't fitted (left out, the
+    // firmware would assume the standard pin)
+    for (const key of ['led_strip', 'buzzer']) if (!(key in out)) out[key] = null;
+    return out.rows && out.cols && out.rows.length && out.cols.length ? out : null;
+}
+
+// The drive's size from os.statvfs (cluster size, data clusters): which flash chip the board has
+function flashFromStatvfs(frsize, blocks) {
+    const data = frsize * blocks;
+    for (const mb of [2, 4, 8, 16, 32]) {
+        const vol = (mb - 1) * 1048576;
+        if (vol >= data && data >= vol * 0.85) return mb;
+    }
+    return 0;
+}
+
+// A FAT16 drive of these files ({path, data}; folders: {path, dir: true}), sized for a board with
+// flashMB of flash. Only the sectors that matter are made: [[first sector, bytes], ...] runs.
+function fatImage(files, flashMB, label, now = new Date()) {
+    const sectors = (flashMB - 1) * 2048;
+    let L = null;
+    for (let spc = 1; spc <= 64 && !L; spc *= 2) {
+        let fat = 1, cl;
+        for (;;) {
+            cl = Math.floor((sectors - 1 - fat - 32) / spc);
+            const need = Math.ceil((cl + 2) * 2 / 512);
+            if (need <= fat) break;
+            fat = need;
+        }
+        if (cl < 4085) throw new Error('the drive is too small for this updater');
+        if (cl < 65525) L = {spc, fat, clusters: cl, dataStart: 1 + fat + 32};
+    }
+    const cb = L.spc * 512;
+    const date = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+    const time = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+    // the folder tree
+    const mkdir = (name, parent) => ({name, parent, kids: new Map(), dir: true});
+    const root = mkdir('', null);
+    const dirOf = parts => {
+        let d = root;
+        for (const part of parts) {
+            if (!d.kids.has(part)) d.kids.set(part, mkdir(part, d));
+            d = d.kids.get(part);
+            if (!d.dir) throw new Error(part + ' is both a file and a folder');
+        }
+        return d;
+    };
+    for (const f of files) {
+        const parts = f.path.split('/').filter(Boolean);
+        if (f.dir) { dirOf(parts); continue; }
+        const d = dirOf(parts.slice(0, -1));
+        d.kids.set(parts[parts.length - 1], {name: parts[parts.length - 1], data: f.data, dir: false});
+    }
+    // names: 8.3 short names (+ long-name entries when needed)
+    const OK83 = /^[A-Z0-9_\-~!#$%&'(){}^@`]{1,8}(\.[A-Z0-9_\-~!#$%&'(){}^@`]{1,3})?$/;
+    const clean = s => s.toUpperCase().replace(/[ .]/g, '').replace(/[^A-Z0-9_\-~!#$%&'(){}^@`]/g, '_');
+    const nameDir = d => {
+        const used = new Set();
+        let count = d === root ? 1 : 2;                     // the label / "." and ".."
+        for (const k of d.kids.values()) {
+            let short;
+            if (OK83.test(k.name) && !used.has(k.name)) { short = k.name; k.lfn = 0; }
+            else {
+                const dot = k.name.lastIndexOf('.');
+                const base = clean(dot > 0 ? k.name.slice(0, dot) : k.name) || '_', ext = dot > 0 ? clean(k.name.slice(dot + 1)).slice(0, 3) : '';
+                for (let n = 1; ; n++) {
+                    const tail = '~' + n;
+                    short = base.slice(0, 8 - tail.length) + tail + (ext ? '.' + ext : '');
+                    if (!used.has(short)) break;
+                }
+                k.lfn = Math.ceil(k.name.length / 13);
+            }
+            used.add(short);
+            const [b, e = ''] = short.split('.');
+            k.sfn = (b.padEnd(8) + e.padEnd(3)).slice(0, 11);
+            count += 1 + k.lfn;
+            if (k.dir) nameDir(k);
+        }
+        d.entries = count;
+    };
+    nameDir(root);
+    if (root.entries > 512) throw new Error('too many files in the top folder');
+    // clusters: folders first (breadth first), then files
+    const fat = new Uint16Array(L.clusters + 2);
+    fat[0] = 0xFFF8; fat[1] = 0xFFFF;
+    let next = 2;
+    const alloc = bytes => {
+        const n = Math.ceil(bytes / cb);
+        if (!n) return 0;
+        if (next + n > L.clusters + 2) throw new Error('the files don\'t fit on the drive');
+        const start = next;
+        for (let c = start; c < start + n; c++) fat[c] = c + 1 < start + n ? c + 1 : 0xFFFF;
+        next += n;
+        return start;
+    };
+    const dirs = [], all = [];
+    const walk = d => { for (const k of d.kids.values()) { all.push(k); if (k.dir) { dirs.push(k); } } for (const k of d.kids.values()) if (k.dir) walk(k); };
+    walk(root);
+    for (const d of dirs) d.cluster = alloc(d.entries * 32);
+    for (const k of all) if (!k.dir) k.cluster = alloc(k.data.length);
+    // the directory tables
+    const ascii = (b, at, s) => { for (let i = 0; i < s.length; i++) b[at + i] = s.charCodeAt(i); };
+    const entry = (b, at, sfn, attr, cluster, size) => {
+        ascii(b, at, sfn);
+        b[at + 11] = attr;
+        const dv = new DataView(b.buffer, b.byteOffset + at, 32);
+        dv.setUint16(14, time, true); dv.setUint16(16, date, true); dv.setUint16(18, date, true);
+        dv.setUint16(22, time, true); dv.setUint16(24, date, true); dv.setUint16(26, cluster, true); dv.setUint32(28, size, true);
+    };
+    const checksum = sfn => { let s = 0; for (let i = 0; i < 11; i++) s = (((s & 1) << 7) + (s >> 1) + sfn.charCodeAt(i)) & 0xFF; return s; };
+    const table = d => {
+        const b = new Uint8Array(d === root ? 32 * 512 : Math.ceil(d.entries * 32 / cb) * cb);
+        let at = 0;
+        if (d === root) { ascii(b, 0, label.toUpperCase().padEnd(11).slice(0, 11)); b[11] = 0x08; at = 32; }
+        else {
+            entry(b, 0, '.          ', 0x10, d.cluster, 0);
+            entry(b, 32, '..         ', 0x10, d.parent === root ? 0 : d.parent.cluster, 0);
+            at = 64;
+        }
+        for (const k of d.kids.values()) {
+            const sum = checksum(k.sfn);
+            for (let n = k.lfn; n >= 1; n--) {
+                const dv = new DataView(b.buffer, at, 32);
+                b[at] = n | (n === k.lfn ? 0x40 : 0);
+                b[at + 11] = 0x0F; b[at + 13] = sum;
+                const spots = [1, 3, 5, 7, 9, 14, 16, 18, 20, 22, 24, 28, 30];
+                spots.forEach((off, i) => {
+                    const ci = (n - 1) * 13 + i;
+                    dv.setUint16(off, ci < k.name.length ? k.name.charCodeAt(ci) : ci === k.name.length ? 0 : 0xFFFF, true);
+                });
+                at += 32;
+            }
+            entry(b, at, k.sfn, k.dir ? 0x10 : 0x20, k.cluster, k.dir ? 0 : k.data.length);
+            at += 32;
+        }
+        return b;
+    };
+    // boot sector
+    const boot = new Uint8Array(512), bv = new DataView(boot.buffer);
+    boot.set([0xEB, 0x3C, 0x90]); ascii(boot, 3, 'MSDOS5.0');
+    bv.setUint16(11, 512, true); boot[13] = L.spc; bv.setUint16(14, 1, true); boot[16] = 1; bv.setUint16(17, 512, true);
+    bv.setUint16(19, sectors < 65536 ? sectors : 0, true); boot[21] = 0xF8; bv.setUint16(22, L.fat, true);
+    bv.setUint16(24, 63, true); bv.setUint16(26, 255, true); bv.setUint32(32, sectors < 65536 ? 0 : sectors, true);
+    boot[36] = 0x80; boot[38] = 0x29; bv.setUint32(39, (now.getTime() / 1000) >>> 0, true);
+    ascii(boot, 43, label.toUpperCase().padEnd(11).slice(0, 11)); ascii(boot, 54, 'FAT16   ');
+    boot[510] = 0x55; boot[511] = 0xAA;
+    const fatBytes = new Uint8Array(L.fat * 512);
+    for (let c = 0; c < fat.length; c++) { fatBytes[2 * c] = fat[c] & 0xFF; fatBytes[2 * c + 1] = fat[c] >> 8; }
+    const runs = [[0, boot], [1, fatBytes], [1 + L.fat, table(root)]];
+    const at = c => L.dataStart + (c - 2) * L.spc;
+    for (const d of dirs) runs.push([at(d.cluster), table(d)]);
+    for (const k of all) if (!k.dir && k.data.length) {
+        const b = new Uint8Array(Math.ceil(k.data.length / cb) * cb);
+        b.set(k.data);
+        runs.push([at(k.cluster), b]);
+    }
+    return {runs, used: (next - 2) * cb, size: L.clusters * cb, sectors};
+}
+
+// Two UF2 "files", sent one after the other: the firmware, then the drive. (Tested on the pad: the
+// boot ROM takes a file's blocks only near where that file starts, so one file can't hold both the
+// firmware at 0 and the drive 1 MB in.) The firmware's file claims one block more than it has, so
+// the ROM never counts it as finished; the drive's file is a new, complete one, and the ROM
+// restarts the chip once it has all of it. {fw, drive}: whole 512-byte blocks.
+function makeUf2(fwUf2, runs) {
+    const fw = [], drive = [];
+    const dv = new DataView(fwUf2.buffer, fwUf2.byteOffset, fwUf2.byteLength);
+    for (let o = 0; o + 512 <= fwUf2.length; o += 512) {
+        if (dv.getUint32(o, true) !== 0x0A324655 || dv.getUint32(o + 4, true) !== 0x9E5D5157 || dv.getUint32(o + 508, true) !== 0x0AB16F30) throw new Error('the firmware file isn\'t a UF2');
+        const flags = dv.getUint32(o + 8, true), addr = dv.getUint32(o + 12, true), size = dv.getUint32(o + 16, true);
+        if (flags & 1) continue;                                    // "not main flash"
+        if (!(flags & 0x2000) || dv.getUint32(o + 28, true) !== UF2_FAMILY) throw new Error('the firmware isn\'t for an RP2040');
+        if (size !== 256 || addr + 256 > FS_BASE - 4096) throw new Error('the firmware is too big for the space before the drive');
+        fw.push([addr, fwUf2.subarray(o + 32, o + 32 + 256)]);
+    }
+    for (const [sector, bytes] of runs)
+        for (let off = 0; off < bytes.length; off += 256) drive.push([FS_BASE + sector * 512 + off, bytes.subarray(off, off + 256)]);
+    return {fw: uf2File(fw, fw.length + 1), drive: uf2File(drive, drive.length)};
+}
+function uf2File(pages, total) {
+    const out = new Uint8Array(pages.length * 512), ov = new DataView(out.buffer);
+    pages.forEach(([addr, data], i) => {
+        const o = i * 512;
+        ov.setUint32(o, 0x0A324655, true); ov.setUint32(o + 4, 0x9E5D5157, true); ov.setUint32(o + 8, 0x2000, true);
+        ov.setUint32(o + 12, addr, true); ov.setUint32(o + 16, 256, true); ov.setUint32(o + 20, i, true);
+        ov.setUint32(o + 24, total, true); ov.setUint32(o + 28, UF2_FAMILY, true);
+        out.set(data, o + 32);
+        ov.setUint32(o + 508, 0x0AB16F30, true);
+    });
+    return out;
+}
+async function sha1(bytes) {
+    const h = new Uint8Array(await crypto.subtle.digest('SHA-1', bytes));
+    return [...h].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+</script>
+<script>
+// ─── The full update's plan: the pad's own files (read over its console) -> the new drive, for Ember ───
+// planEmber(pkg, userFiles {path: bytes}, userDirs [path], uid hex, now) -> {files [{path, data} | {path, dir}], notes,
+// kind, layers, pages, undrawn}. From any firmware (00-04, or Ember itself):
+//   - the old firmware's own files go (they're in the phone's backup): EMBER_FW_TOP below
+//   - an old keymap is converted (from_old.html: layers, HOLD+KEY, QUICK KEYS, the settings Ember has too); the old
+//     files are kept on the pad in old_keymap_<date>/ with a REPORT.txt, as the page's Convert it does
+//   - secret layers (secret.json, or in a version 1 / 2 keymap) become secret pages, encrypted to this pad's chip
+//   - wiring.py becomes wiring.json; stock start-up pictures go (Ember has its own); everything else is kept
+//   - an Ember pad keeps its files as they are (only the firmware and the page are new)
+// Pictures from web icons come out undrawn ({src}): the pad shows the label until the page on a computer draws them.
+const EMBER_FW_TOP = ['lib', 'toolkit', 'app', 'modules', 'icons', 'backups', 'profiles', 'scenes', 'tests', 'starter_keymap',
+    'code.py', 'boot.py', 'boot_out.txt', 'default.json', 'clock.json', 'help.html', 'mp1.html', 'mp1_configurator.html', 'theme.css',
+    'mp1_phone.html', 'wiring_editor.html', 'mp1 ember.html', 'system volume information', '.fseventsd', '.trashes',
+    '.metadata_never_index', 'lost.dir'];     // (lost.dir: Android's, added to any drive a phone mounts)
+const isFirmwarePath = path => EMBER_FW_TOP.includes(path.split('/')[0].toLowerCase());
+const OLD_KEYMAP_FILE = /^(keymap\.json|keymap\.js|settings\.json|settings\.js|linkicons\.json|secret\.json|layers\/[^/]+|keys\/[1-8]\.mp1key\.json)$/i;
+const OLD_BAK = /^(keymap|settings|secret|linkicons)\.json\.bak$/i;
+const KIND_NAMES = {v3: 'FIRMWARE_03 / 04', v2: 'an older one-file keymap (version 2)', v1: 'the first keymap kind (version 1)'};
+
+async function planEmber(pkg, userFiles, userDirs, uid, now = new Date()) {
+    const notes = [], text = b => new TextDecoder().decode(b), bytes = s => new TextEncoder().encode(s);
+    const mine = {}, gone = new Set();
+    for (const [p, b] of Object.entries(userFiles)) {
+        if (isFirmwarePath(p)) { if (!p.startsWith('.') && !/^system volume/i.test(p)) gone.add(p.split('/')[0]); } else mine[p] = b;
+    }
+    let dirs = userDirs.filter(d => !isFirmwarePath(d));
+    const find = name => Object.keys(mine).find(p => p.toLowerCase() === name) || null;
+    // the stock start-up pictures (Ember has its own built in); your own stay
+    for (const p of Object.keys(mine)) {
+        const m = /^boot\/(boot|startup)\.bmp$/i.exec(p);
+        if (m && await sha1(mine[p]) === STOCK_BOOT[m[1].toLowerCase() + '.bmp']) delete mine[p];
+    }
+    // wiring.py -> wiring.json
+    const wpy = find('wiring.py');
+    if (wpy && !find('wiring.json')) {
+        const w = wiringFromPy(text(mine[wpy]));
+        if (w) { mine['wiring.json'] = bytes(JSON.stringify(Object.assign({board: pkg.info.board}, w), null, 2) + '\n'); delete mine[wpy]; notes.push('wiring.py (old format) became wiring.json.'); }
+        else notes.push('wiring.py couldn\'t be read with confidence: Ember uses the standard pins. Check the pad, then fix wiring.json.');
+    }
+    // the keymap
+    const stamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}-${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}`;
+    const oldDir = 'old_keymap_' + stamp;
+    const keepOld = paths => { for (const p of paths) { mine[oldDir + '/' + p] = mine[p]; delete mine[p]; } };
+    let kind = null, r = null, layers = 0, pages = 0;
+    const km = find('keymap.json') || find('keymap.js');
+    if (km) {
+        const files = {};
+        for (const p of Object.keys(mine)) if (OLD_KEYMAP_FILE.test(p) && !/^secret\.json$/i.test(p)) files[p === km ? 'keymap.json' : p.replace(/^settings\.js$/i, 'settings.js')] = text(mine[p]);
+        try { r = emberFromOld(files); kind = r.kind; }
+        catch (e) { notes.push('keymap: ' + e.message + ' It\'s kept as it is (the pad shows the problem).'); }
+    }
+    let report = [];
+    if (r && r.kind !== 'ember') {
+        keepOld(Object.keys(mine).filter(p => OLD_KEYMAP_FILE.test(p)));
+        for (const p of Object.keys(mine)) if (OLD_BAK.test(p)) delete mine[p];
+        dirs = dirs.filter(d => !/^(layers|keys)$/i.test(d));
+        mine['keymap.json'] = bytes(JSON.stringify(r.keymap));
+        for (const [f, d] of Object.entries(r.layers)) mine['layers/' + f] = bytes(JSON.stringify(d));
+        if (r.settings) mine['settings.json'] = bytes(JSON.stringify(r.settings));
+        layers = r.keymap.layers.length;
+        notes.push(`Keymap: converted from ${KIND_NAMES[r.kind] || r.kind}: ${Object.values(r.layers).map(L => L.name).join(', ')} (home ${r.keymap.home}). The old files are kept on the pad in ${oldDir}/.`);
+        report = r.report;
+        notes.push(...r.report);
+    } else if (r) {
+        layers = (r.keymap.layers || []).length;
+        notes.push('Keymap: already Ember, kept as it is.');
+    } else if (!km) {
+        mine['keymap.json'] = bytes(JSON.stringify({ember: 'keymap', layers: ['main.json'], home: 'MAIN'}));
+        mine['layers/main.json'] = bytes(JSON.stringify({ember: 'layer', name: 'MAIN', keys: [null, null, null, null, null, null, null, null],
+            encoder: {label: 'Volume', cw: {media: 'VOL_UP'}, ccw: {media: 'VOL_DN'}, accel: true}}));
+        layers = 1;
+        notes.push('No keymap on the pad: Ember starts with one empty layer, MAIN.');
+    }
+    // the secret pages: secret.json (old: converted with this pad's key) and the keymap's own (version 1 / 2)
+    const sjOld = mine[oldDir + '/secret.json'] ? oldDir + '/secret.json' : null, sj = sjOld || find('secret.json');
+    const list = [];
+    let rewrite = !!(r && r.secrets && r.secrets.length);
+    if (sj && hasPin(text(mine[sj]))) {
+        notes.push('Secret pages: locked with a PIN, kept as they are.');
+    } else if (sj) {
+        try {
+            const opened = await secretOpen(text(mine[sj]), secretKeyFromUid(uid));
+            for (const d of opened) {
+                if (!d || list.length >= MAX_SECRET) continue;
+                if (d.ember !== 'layer') rewrite = true;
+                const L = secretFromOld(d, list.length + 1);
+                if (L) list.push(L);
+            }
+        } catch (e) {
+            notes.push(`Secret layers: secret.json can't be opened with this pad's chip (made on another pad?): ${sjOld ? 'kept in ' + oldDir + '/' : 'left as it is'}.`);
+        }
+    }
+    for (const d of (r && r.secrets) || []) if (list.length < MAX_SECRET) list.push(d);
+    if (rewrite && list.length) {
+        if (!sjOld && sj) { mine[oldDir + '/secret.json'] = mine[sj]; }
+        mine['secret.json'] = bytes(await secretText(list, secretKeyFromUid(uid)));
+        notes.push(`Secret pages: ${list.length} (${list.map((L, i) => 'page ' + (i + 1) + ' ' + L.name).join(', ')}), kept encrypted to this pad.`);
+    }
+    pages = list.length;
+    if (mine[oldDir + '/keymap.json'] || mine[oldDir + '/secret.json']) {
+        mine[oldDir + '/REPORT.txt'] = bytes(`Converted to Ember by the MP1 phone app on ${now.toLocaleString()}:\n` + notes.map(l => '- ' + l).join('\n') + '\n');
+    }
+    if (gone.size) notes.push(`The old firmware's own files are gone (they're in the phone's backup): ${[...gone].sort().join(', ')}.`);
+    // pictures not drawn yet
+    let undrawn = 0;
+    for (const [p, b] of Object.entries(mine)) if (/^layers\/[^/]+\.json$/i.test(p)) {
+        try {
+            const L = JSON.parse(text(b));
+            for (const k of (L.keys || []).concat([L])) if (k && k.pic && k.pic.src && !k.pic.bits) undrawn++;
+        } catch (e) { /* not ours */ }
+    }
+    if (undrawn) notes.push(`${undrawn} key picture${undrawn > 1 ? 's' : ''} from web icons aren't drawn yet: the keys show their labels until you open MP1 Ember.html on a computer and click Draw icons.`);
+    // the drive: the package's files, then yours
+    const out = pkg.drive.map(f => ({path: f.path, data: f.data}));
+    const taken = new Set(out.map(f => f.path.toLowerCase()));
+    for (const [path, data] of Object.entries(mine)) if (!taken.has(path.toLowerCase())) out.push({path, data});
+    for (const d of dirs) out.push({path: d, dir: true});
+    for (const m of ['.metadata_never_index', '.Trashes', '.fseventsd/no_log']) out.push({path: m, data: new Uint8Array(0)});
+    return {files: out, notes, kind, layers, pages, undrawn, report};
+}
+</script>
+<script>
+// ─── Firmware from GitHub: the releases of theOrneryMaker/MP1 (tag ember-NN.N, with an MP1_Ember_update_*.zip).
+// In the app they're downloaded through it (MP1Android.fetch: no browser limits) and kept on the phone; in a browser
+// the list comes from GitHub and the package from the website's copy (GitHub's own downloads can't be read by a page).
+// The Update tab picks one: the newest by default, an older one or the user's own file with warnings. ───
+const REL_URL = 'https://api.github.com/repos/theOrneryMaker/MP1/releases?per_page=30';
+const REL = {list: null, state: '', err: '', choice: '', got: {}, onSite: {}};
+const verOf = tag => (/^ember-(\d+(?:\.\d+)*)$/.exec(tag || '') || [])[1] || '';
+function cmpVer(a, b) {                                     // -1 / 0 / 1; '' is the oldest
+    const x = a ? a.split('.').map(Number) : [], y = b ? b.split('.').map(Number) : [];
+    for (let i = 0; i < Math.max(x.length, y.length); i++) {
+        const p = i < x.length ? x[i] : -1, q = i < y.length ? y[i] : -1;
+        if (p !== q) return p < q ? -1 : 1;
+    }
+    return 0;
+}
+const store = {get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+               set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* private */ } }};
+
+// the app's downloads: MP1Net._done comes back from Java
+const NET = {n: 0, wait: {}};
+window.MP1Net = {_done(id, err, b64) { const w = NET.wait[id]; delete NET.wait[id]; if (w) err ? w[1](new Error(err)) : w[0](b64); }};
+const appNet = () => !!(APP && APP.fetch);
+const netGet = (url, saveAs = '') => new Promise((ok, bad) => { const id = String(++NET.n); NET.wait[id] = [ok, bad]; APP.fetch(id, url, saveAs); });
+// the website's copy of each release's packages (made when a release is published): ember/releases/<tag>/<file>
+const SITE_RELEASES = 'https://theornerymaker.github.io/MP_Series_Macropad/ember/releases/';
+async function webGet(url) {
+    const r = await fetch(url, {cache: 'no-cache'});
+    if (!r.ok) throw Object.assign(new Error(r.status === 404 ? 'not on the website' : 'the website said ' + r.status), {status: r.status});
+    return new Uint8Array(await r.arrayBuffer());
+}
+const where = () => APP ? 'the phone' : 'this computer';
+
+const newestRel = () => (REL.list || []).find(r => !r.pre) || null;
+const builtIn = () => (FU.pkgs || [])[0] || null;
+const builtInVer = () => (builtIn() && builtIn().info.version) || '';
+const padVer = () => (Link.pad && Link.pad.ver) || '';
+
+async function relLoad() {
+    try { REL.list = JSON.parse(store.get('mp1_releases') || 'null'); } catch (e) { REL.list = null; }
+    REL.state = 'checking'; drawPkgs();
+    try {
+        const raw = JSON.parse(new TextDecoder().decode(appNet() ? b64Bytes(await netGet(REL_URL)) : await webGet(REL_URL)));
+        REL.list = raw.filter(r => !r.draft).map(r => {
+            const v = verOf(r.tag_name);
+            const assets = (r.assets || []).filter(a => /^MP1_Ember_update_.*\.zip$/i.test(a.name))
+                .map(a => ({name: a.name, url: a.browser_download_url, size: a.size, page: r.html_url}));
+            return v && assets.length ? {v, tag: r.tag_name, name: 'Ember ' + v, pre: !!r.prerelease,
+                date: (r.published_at || '').slice(0, 10), assets, notes: String(r.body || '').slice(0, 2000)} : null;
+        }).filter(Boolean).sort((a, b) => cmpVer(b.v, a.v));
+        store.set('mp1_releases', JSON.stringify(REL.list));
+        REL.state = 'ok';
+    } catch (e) {
+        REL.state = 'failed'; REL.err = e.message;
+    }
+    drawPkgs(); drawNewFw(); render();
+}
+
+// what's picked: {kind: 'rel', rel} / {kind: 'builtin'} / {kind: 'file'}
+function fuChoice() {
+    let c = REL.choice;
+    if (!c) {                                               // the default: the newest (the built-in one if it's as new)
+        const n = newestRel();
+        c = n && cmpVer(n.v, builtInVer()) > 0 ? 'rel:' + n.tag : builtIn() ? 'builtin' : n ? 'rel:' + n.tag : '';
+    }
+    if (c === 'file') return FU.picked ? {kind: 'file'} : {kind: 'none'};
+    if (c === 'builtin') return builtIn() ? {kind: 'builtin', v: builtInVer()} : {kind: 'none'};
+    const rel = (REL.list || []).find(r => 'rel:' + r.tag === c);
+    return rel ? {kind: 'rel', rel, v: rel.v} : {kind: 'none'};
+}
+// the warnings for what's picked (HTML lines; [] = none)
+function fuWarnings() {
+    const c = fuChoice(), out = [], n = newestRel();
+    if (c.kind === 'file') {
+        out.push(`<strong>Your own firmware file</strong> (${esc(FU.picked.source)}), not a release from GitHub. Only use a file you trust: ` +
+                 'it replaces the pad\'s firmware (your keymap, secret pages and settings stay). If the pad doesn\'t start after it, ' +
+                 'pick a release here and use Restore from a backup….');
+        if (FU.picked.info.version && n && cmpVer(FU.picked.info.version, n.v) < 0) out.push(`It says it's Ember ${esc(FU.picked.info.version)}, older than the newest (${esc(n.v)}).`);
+    } else if (c.v) {
+        if (c.kind === 'rel' && c.rel.pre) out.push(`<strong>Ember ${esc(c.v)} is a test release:</strong> it may have problems.`);
+        if (n && cmpVer(c.v, n.v) < 0) out.push(`<strong>Ember ${esc(c.v)} is older than the newest (${esc(n.v)}).</strong> Use it only if the newest gives you ` +
+                 'trouble. Layers, keys or settings made with newer features may not work on it (the pad lists any problem when it starts); your files stay on the pad.');
+        if (padVer() && cmpVer(c.v, padVer()) < 0) out.push(`The pad has Ember ${esc(padVer())} now: this goes back to an older one.`);
+    }
+    return out;
+}
+const fuNeedsOk = () => fuWarnings().length > 0;
+
+function drawPkgs() {
+    if (!$('fuPkg')) return;
+    const n = newestRel(), c = fuChoice(), b = builtIn();
+    const sel = c.kind === 'rel' ? 'rel:' + c.rel.tag : c.kind;
+    const opts = (REL.list || []).map(r => `<option value="rel:${esc(r.tag)}">${esc(r.name)}${r === n ? ' · newest' : ''}${r.pre ? ' · test release' : ''}${r.date ? ' · ' + esc(r.date) : ''}</option>`);
+    if (b) opts.push(`<option value="builtin">Built into the app${b.info.version ? ': Ember ' + esc(b.info.version) : ''}</option>`);
+    if (FU.picked) opts.push(`<option value="file">My own file: ${esc(FU.picked.source)}</option>`);
+    const st = {checking: 'Checking GitHub for releases…', ok: `Checked GitHub just now: ${(REL.list || []).length} releases.`,
+                failed: `Couldn't reach GitHub (${esc(REL.err)}): ${REL.list ? 'the releases from the last check, ' : ''}${b ? 'the built-in firmware ' : ''}${REL.list || b ? 'and ' : ''}your own file still work.`}[REL.state] || '';
+    const warn = fuWarnings();
+    // in a browser a release comes from the website's copy: asked once per release, said here before Check the pad
+    let site = '';
+    if (!appNet() && c.kind === 'rel') {
+        const tag = c.rel.tag, a = c.rel.assets[0];
+        if (!(tag in REL.onSite)) {
+            REL.onSite[tag] = null;
+            fetch(SITE_RELEASES + encodeURIComponent(tag) + '/' + encodeURIComponent(a.name), {method: 'HEAD', cache: 'no-cache'})
+                .then(r => r.ok, () => null).then(ok => { REL.onSite[tag] = ok; drawPkgs(); });
+        }
+        if (REL.onSite[tag] === false) site = `<div class="warn"><strong>${esc(c.rel.name)} isn't on the website yet</strong>, so this page can't ` +
+            `download it. Download <a href="${esc(a.url)}">${esc(a.name)}</a> from GitHub, then <strong>Use my own firmware file…</strong> and pick it.</div>`;
+    }
+    $('fuPkg').innerHTML = opts.length
+        ? `<label class="pick">Firmware to put on the pad<select id="fuSel">${opts.join('')}</select></label>` +
+          (st ? `<p class="hint">${st}</p>` : '') +
+          (c.kind === 'rel' && c.rel.notes ? `<details><summary class="hint">What's in Ember ${esc(c.rel.v)}</summary><p class="hint" style="white-space:pre-wrap">${esc(c.rel.notes)}</p></details>` : '') +
+          (warn.length ? `<div class="warn">${warn.join('<br>')}<br><span class="hint">To go ahead anyway: Check the pad. Nothing changes until you tick “I understand” and choose Wipe and update.</span></div>` : '') + site
+        : `<p class="warn">${REL.state === 'checking' ? 'Checking GitHub for releases…' : 'No firmware yet: connect to the internet (releases from GitHub), or use your own firmware file….'}</p>`;
+    if ($('fuSel')) {
+        $('fuSel').value = sel;
+        $('fuSel').onchange = e => { REL.choice = e.target.value; drawPkgs(); };
+    }
+}
+
+// the package for this board, from what's picked (a release is downloaded once, then kept on the phone)
+async function chosenPkg(boardId, note) {
+    const c = fuChoice();
+    const fits = p => (p.info.board_ids || []).includes(boardId);
+    if (c.kind === 'none') throw new Error('No firmware picked (choose one under Firmware to put on the pad).');
+    if (c.kind === 'file') {
+        if (!fits(FU.picked)) throw new Error(`Your file isn't for this board (${boardId}): it's for ${(FU.picked.info.board_ids || []).join(', ') || '?'}.`);
+        return FU.picked;
+    }
+    if (c.kind === 'builtin') {
+        const p = (FU.pkgs || []).find(fits);
+        if (!p) throw new Error(`The firmware built into the app isn't for this board (${boardId}).`);
+        return p;
+    }
+    for (const a of c.rel.assets) {
+        const name = c.rel.tag + '_' + a.name;
+        let bytes;
+        if (appNet()) {
+            let b64 = APP.saved(name);
+            if (!b64) {
+                note(`Downloading ${esc(c.rel.name)} from GitHub (${fuKb(a.size || 0)})…`);
+                try { await netGet(a.url, name); } catch (e) { throw new Error(`Couldn't download ${c.rel.name} (${e.message}). Pick the firmware built into the app, or try again with internet.`); }
+                b64 = APP.saved(name);
+            }
+            bytes = b64Bytes(b64);
+        } else if (!(bytes = REL.got[name])) {
+            note(`Downloading ${esc(c.rel.name)} from the website (${fuKb(a.size || 0)})…`);
+            try { bytes = REL.got[name] = await webGet(SITE_RELEASES + encodeURIComponent(c.rel.tag) + '/' + encodeURIComponent(a.name)); }
+            catch (e) {
+                throw new Error(`Couldn't download ${c.rel.name} (${e.message}). Download ${a.name} from its GitHub page (${a.page || 'Releases'}), ` +
+                    'then use My own firmware file… and pick it.');
+            }
+        }
+        const p = await readPackage(bytes, c.rel.name + ' from GitHub');
+        if (!p.info.version) p.info.version = c.rel.v;
+        if (fits(p)) return p;
+    }
+    throw new Error(`${c.rel.name} has no update package for this board (${boardId}).`);
+}
+
+// a new release: a line at the top (once per release; the background check won't tell about it again)
+function drawNewFw() {
+    const n = newestRel(), box = $('newFw');
+    if (!box) return;
+    const show = n && cmpVer(n.v, builtInVer()) > 0 && cmpVer(n.v, padVer()) > 0 && cmpVer(n.v, store.get('mp1_fw_seen') || '') > 0;
+    box.hidden = !show;
+    if (!show) return;
+    if (APP && APP.seen) APP.seen(n.v);
+    box.innerHTML = `<strong>New firmware: Ember ${esc(n.v)}</strong>${n.date ? ' (' + esc(n.date) + ')' : ''}. It's picked below: ` +
+        'plug a pad in, then Check the pad.<br><button id="newFwOk">OK</button>';
+    $('newFwOk').onclick = () => { store.set('mp1_fw_seen', n.v); box.hidden = true; };
+}
+</script>
+<script>
+// ─── The full update: read the pad over its serial console (any firmware, even a broken one), save a backup
+// (the phone's / this computer's Downloads), plan the new drive (plan.html), then one flash through the boot ROM
+// (fwimage.html). In the app the two UF2 files go straight onto the RPI-RP2 drive over USB; in Chrome / Edge on a
+// computer the user picks the RPI-RP2 drive once and the page saves the two files onto it.
+// A stopped update is finished from update mode: Restore from a backup…. From FIRMWARE_04's phone page. ───
+const CON_CHUNK = 6144;                         // bytes per console read (8 KB of base64)
+const FLASH_BPS = 60 * 1024;                    // the boot ROM's speed, about (for the time estimate)
+const FU = {busy: false, plan: null, con: null, pkgs: null, picked: null};
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const fuKb = n => n < 1024 ? n + ' bytes' : (n / 1024).toFixed(n < 10240 ? 1 : 0) + ' KB';
+
+// The serial console (raw REPL: the pad's program stops, and the console runs Python)
+class Console {
+    constructor(p) { this.p = p; this.buf = ''; this.dead = false; }
+    async open() {
+        await this.p.open({baudRate: 115200});
+        try { await this.p.setSignals({dataTerminalReady: true}); } catch (e) { /* not needed everywhere */ }
+        this.w = this.p.writable.getWriter();
+        this.r = this.p.readable.getReader();
+        (async () => {
+            const dec = new TextDecoder();
+            try { for (;;) { const {value, done} = await this.r.read(); if (done) break; this.buf += dec.decode(value, {stream: true}); } }
+            catch (e) { /* closed */ }
+            this.dead = true;
+        })();
+    }
+    send(s) { return this.w.write(new TextEncoder().encode(s)); }
+    async until(test, ms, why) {
+        const end = Date.now() + ms;
+        while (!test(this.buf)) {
+            if (this.dead) throw new Error('The pad went away.');
+            if (Date.now() > end) throw new Error(why);
+            await wait(5);
+        }
+    }
+    async enter() {
+        await this.send('\r\x03\x03');
+        await wait(600);
+        this.buf = '';
+        await this.send('\x01');
+        try { await this.until(b => b.includes('raw REPL; CTRL-B to exit'), 2500, ''); }
+        catch (e) {
+            if (this.dead) throw e;
+            await this.send('\x03\x03\x01');
+            await this.until(b => b.includes('raw REPL; CTRL-B to exit'), 4000, 'The pad\'s console didn\'t answer.');
+        }
+        await wait(100);
+    }
+    async run(code, ms = 20000) {
+        this.buf = '';
+        await this.send(code + '\x04');
+        await this.until(b => b.length >= 2 && (!b.startsWith('OK') || ((b.match(/\x04/g) || []).length >= 2 && b.endsWith('>'))), ms, 'The pad stopped answering.');
+        if (!this.buf.startsWith('OK')) throw new Error('The console said: ' + this.buf.slice(0, 120));
+        const [body, err] = this.buf.slice(2).split('\x04');
+        if (err.trim()) throw new Error(err.trim().split('\n').pop());
+        return body;
+    }
+    async close(reload) {
+        try { await this.send('\x02'); if (reload) await this.send('\x04'); } catch (e) { /* gone */ }
+        try { await this.r.cancel(); } catch (e) { /* gone */ }
+        try { this.w.releaseLock(); } catch (e) { /* gone */ }
+        try { await this.p.close(); } catch (e) { /* gone */ }
+    }
+}
+const py = s => JSON.stringify(s);             // a Python string literal
+const PY_INFO = `import os, board, microcontroller, storage
+s = os.statvfs('/')
+print(board.board_id)
+print(microcontroller.cpu.uid.hex())
+print(s[1], s[2])
+print(storage.getmount('/').label)
+print(os.uname().version)
+print(hasattr(microcontroller, 'RunMode') and hasattr(microcontroller.RunMode, 'UF2'))`;
+const PY_WALK = `import os
+def w(p):
+ for n in os.listdir('/' + p):
+  q = p + n
+  s = os.stat('/' + q)
+  if s[0] & 0x4000:
+   print('D|' + q)
+   if q.lower() not in ('lib', 'toolkit', 'app', 'system volume information', '.fseventsd', 'lost.dir'): w(q + '/')
+  else: print('F|' + str(s[6]) + '|' + q)
+w('')`;
+async function consoleFile(con, path, size, onBytes) {
+    const out = new Uint8Array(size);
+    let off = 0;
+    await con.run(`import binascii\nf = open(${py('/' + path)}, 'rb')`);
+    try {
+        while (off < size) {
+            const b = b64Bytes((await con.run(`print(binascii.b2a_base64(f.read(${CON_CHUNK})).decode().strip())`)).trim());
+            if (!b.length) break;
+            out.set(b.subarray(0, size - off), off);
+            off += b.length;
+            onBytes(b.length);
+        }
+    } finally { await con.run('f.close()').catch(() => {}); }
+    if (off < size) throw new Error(`${path} came back short`);
+    return out;
+}
+// the pad's console port: the first port of the pad the Link was on (or of any pad plugged in)
+async function consolePort() {
+    const dev = Link.port && Link.port.key ? Link.port.key.split('#')[0] : null;
+    let ports = await MP1Serial.getPorts();
+    if (!ports.length) { if (!await MP1Serial.allow().catch(() => false)) return null; ports = await MP1Serial.getPorts(); }
+    return ports.find(p => p.info.index === 0 && (!dev || p.key.startsWith(dev + '#'))) || null;
+}
+// On a computer (Web Serial) a page can't tell the pad's two ports apart: the ones it may use that aren't the Link's
+// come first, then the Link's. Asks for a port when there's no other (run straight from the click: the browser's list
+// needs it). [] = the user cancelled.
+async function consolePortsDesk() {
+    const ours = p => !p.getInfo().usbVendorId || VENDORS.includes(p.getInfo().usbVendorId);
+    let ports = (await navigator.serial.getPorts()).filter(ours);
+    if (FU.askPort || !ports.some(p => p !== Link.port)) {
+        FU.askPort = false;
+        try { const p = await navigator.serial.requestPort({filters: VENDORS.map(v => ({usbVendorId: v}))}); ports = [p].concat(ports.filter(q => q !== p)); }
+        catch (e) { return []; }
+    }
+    return ports.filter(p => p !== Link.port).concat(ports.filter(p => p === Link.port));
+}
+// the console on one of these ports (each one tried; the Link's port doesn't answer like a console)
+async function openConsole(ports) {
+    for (const p of ports) {
+        const con = new Console(p);
+        try { await con.open(); await con.enter(); return con; }
+        catch (e) { await con.close(false); }
+    }
+    return null;
+}
+
+// the update packages built into the app (assets/firmware); releases and the user's own file: releases.html
+async function loadPkgs() {
+    if (!FU.pkgs) {
+        FU.pkgs = [];
+        for (const n of JSON.parse(APP.assets('firmware')).filter(n => /\.zip$/i.test(n)).sort()) {
+            try { FU.pkgs.push(await readPackage(b64Bytes(APP.asset('firmware/' + n)), 'built into the app')); } catch (e) { /* not a package */ }
+        }
+    }
+    return FU.pkgs;
+}
+const fwName = fw => /^ember(\d+)$/i.test(String(fw)) ? 'Ember ' + String(fw).slice(5) : 'firmware ' + fw;
+const pkgName = p => `MP1 ${p.info.version ? 'Ember ' + p.info.version : fwName(p.info.fw)} for ${p.info.board} (${p.source}${p.info.built ? ', built ' + p.info.built : ''})`;
+// the pad's firmware in words: "Ember 01.4" (pads before 01.4 don't say which release)
+const padFwName = pad => pad.ver ? 'Ember ' + pad.ver : /^ember/i.test(String(pad.fw)) ? 'Ember (01.3 or older)' : fwName(pad.fw ?? '?');
+
+const setStep = (step, state, note) => { step[1] = state; step[2] = note; };     // (in place: a restore shows a slice)
+// steps on screen: [title, state ('' / 'now' / 'ok' / 'bad'), note (HTML)]
+function fuSteps(steps, extra = '') {
+    const mark = {ok: '✓ ', bad: '✗ ', now: '… ', '': ''};
+    $('fuOut').innerHTML = '<div class="rows">' + steps.map(([t, s, n]) =>
+        `<div><strong class="${s === 'ok' ? 'good' : s === 'bad' ? 'bad' : ''}">${mark[s] || ''}${esc(t)}</strong>${n ? `<br><span class="hint">${n}</span>` : ''}</div>`).join('') + '</div>' + extra;
+}
+const bar = (done, total) => `<div class="bar"><i style="width:${(100 * done / total).toFixed(1)}%"></i></div>`;
+const mins = s => s < 90 ? (Math.round(s) <= 1 ? '1 second' : Math.round(s) + ' seconds') : Math.round(s / 60) + ' minutes';
+
+// 1. Check: read everything, save the backup, plan the update. Nothing is changed on the pad.
+async function fuCheck(backupOnly) {
+    if (FU.busy) return;
+    FU.busy = true; FU.plan = null; render();
+    const S = [['Read the pad', 'now', ''], [`Save a backup to ${where()}`, '', '']].concat(backupOnly ? [] : [['Convert your keymap and files', '', ''], ['Make the update', '', '']]);
+    const show = (extra = '') => fuSteps(S, extra);
+    show();
+    let con = null;
+    try {
+        const desk = APP ? null : await consolePortsDesk();      // (first: the browser's port list needs the click)
+        if (desk && !desk.length) throw new Error('No port picked. Check the pad again and pick the pad\'s port.');
+        Link.paused = true;
+        if (Link.port) await Link.close();
+        if (desk) {
+            S[0][2] = 'Opening the pad\'s console…'; show();
+            con = await openConsole(desk);
+            if (!con) { FU.askPort = true; throw new Error('The pad\'s console didn\'t answer. Check the pad again, and in the list pick the pad\'s other port.'); }
+        } else {
+            const p = await consolePort();
+            if (!p) throw new Error('No pad plugged in (or MP1 isn\'t allowed to use it).');
+            con = new Console(p);
+            await con.open();
+            await con.enter();
+        }
+        const [boardId, uid, frsize, blocks, label, version, canUf2] = (await con.run(PY_INFO)).trim().split(/\r?\n/).flatMap((l, i) => i === 2 ? l.split(' ') : [l.trim()]);
+        const flashMB = flashFromStatvfs(+frsize, +blocks);
+        if (!flashMB) throw new Error(`Can't tell this board's flash size (drive: ${blocks} × ${frsize} bytes).`);
+        const pkg = backupOnly ? null : await chosenPkg(boardId, t => { S[0][2] = t; show(); });
+        const listing = (await con.run(PY_WALK, 60000)).trim().split(/\r?\n/).filter(Boolean);
+        const want = [], dirs = [];
+        for (const line of listing) {
+            const [k, a, b] = line.trim().split('|');
+            const path = k === 'D' ? a : b;
+            if (/^(lib|toolkit|app|system volume information|\.fseventsd|lost\.dir)(\/|$)/i.test(path)) continue;
+            if (k === 'D') dirs.push(path); else want.push([path, +a]);
+        }
+        const total = want.reduce((n, f) => n + f[1], 0) || 1;
+        let got = 0;
+        const files = {};
+        for (const [path, size] of want) {
+            S[0][2] = `${esc(path)}<br>${fuKb(got)} of ${fuKb(total)}` + bar(got, total);
+            show();
+            files[path] = await consoleFile(con, path, size, n => { got += n; });
+        }
+        S[0] = ['Read the pad', 'ok', `${esc(boardId)} · ${flashMB} MB flash · drive “${esc(label)}” · ${want.length} files, ${fuKb(total)} · CircuitPython ${esc(version)}`];
+        // 2. the backup (what's on the pad now, before anything is changed)
+        S[1][1] = 'now'; show();
+        const name = `MP1_full_backup_${label.replace(/[^\w-]+/g, '_')}_${new Date().toISOString().slice(0, 10)}.json`;
+        const bk = {mp1_backup: 1, full: true, made: new Date().toISOString(), board_id: boardId, flash_mb: flashMB, label, uid, circuitpython: version,
+                    dirs, files: Object.fromEntries(Object.entries(files).map(([p, b]) => [p, bytesB64(b)]))};
+        await savePhone(name, new TextEncoder().encode(JSON.stringify(bk)), 'application/json');
+        S[1] = [`Save a backup to ${where()}`, 'ok', `${esc(name)} in Downloads. Keep it until the pad works.`];
+        if (backupOnly) {
+            show('<p class="good"><strong>Done.</strong> The pad is starting again.</p>');
+            await con.close(true); con = null;
+            return;
+        }
+        // 3. convert (nothing is sent yet)
+        S[2][1] = 'now'; show();
+        const plan = await planEmber(pkg, files, dirs, uid);
+        S[2] = ['Convert your keymap and files', 'ok', plan.notes.map(esc).join('<br>') || 'Nothing to change.'];
+        // 4. the update itself
+        S[3][1] = 'now'; show();
+        const img = fatImage(plan.files, flashMB, label);
+        const uf2 = makeUf2(pkg.uf2, img.runs);
+        const size = uf2.fw.length + uf2.drive.length;
+        S[3] = ['Make the update', 'ok', `${esc(pkgName(pkg))}<br>Drive: ${fuKb(img.used)} used of ${fuKb(img.size)}. Sending ${fuKb(size)} takes about ${mins(size / 2 / FLASH_BPS)}.`];
+        FU.plan = {uf2, pkg, canUf2: canUf2 === 'True'};
+        FU.con = con; con = null;                       // stays paused in its console until Update or Cancel
+        const warn = fuWarnings();
+        show((warn.length ? `<div class="warn">${warn.join('<br>')}<label class="pick"><input type="checkbox" id="fuOk"> I understand: put this firmware on the pad</label></div>` : '') +
+             `<div class="warn"><strong>Wipe and update?</strong> The pad restarts in update mode, gets ${esc(pkgName(pkg))} and your files, then starts by itself. Keep the cable in until it's back.${FU.plan.canUf2 ? '' : '<br><strong>This firmware can\'t restart into update mode by itself:</strong> when asked, hold the board\'s BOOT button while you unplug and replug it.'}</div>` +
+             '<button class="primary" id="fuGoBtn">Wipe and update</button><button id="fuCancelBtn">Cancel</button>');
+        if (warn.length) { $('fuGoBtn').disabled = true; $('fuOk').onchange = e => { $('fuGoBtn').disabled = !e.target.checked; }; }
+        $('fuGoBtn').onclick = fuGo;
+        $('fuCancelBtn').onclick = fuCancel;
+    } catch (err) {
+        const i = S.findIndex(s => s[1] === 'now');
+        if (i >= 0) S[i] = [S[i][0], 'bad', esc(err.message)];
+        show('<p class="hint">Nothing was changed on the pad.</p>');
+        if (con) await con.close(true);
+    } finally {
+        FU.busy = !!FU.plan;
+        if (!FU.busy) { Link.paused = false; setTimeout(() => Link.autoConnect().then(render), 2500); }
+        render();
+    }
+}
+async function fuCancel() {
+    FU.plan = null;
+    if (FU.con) { await FU.con.close(true); FU.con = null; }
+    FU.busy = false; Link.paused = false;
+    $('fuOut').innerHTML = '<p class="hint">Cancelled: nothing was changed. The pad is starting again.</p>';
+    render();
+    setTimeout(() => Link.autoConnect().then(render), 2500);
+}
+
+// 2. Go: into update mode, send the two UF2 files, wait for the pad to come back
+async function fuGo() {
+    if (!FU.plan) return;
+    const {uf2, pkg} = FU.plan;
+    FU.plan = null;
+    FU.busy = true; render();
+    const S = [['Restart into update mode', 'now', ''], ['Send Ember and your files', '', ''], ['Check it started', '', '']];
+    const show = (extra = '') => fuSteps(S, extra);
+    show();
+    try {
+        if (FU.con) {
+            await FU.con.send('import microcontroller\r\nmicrocontroller.on_next_reset(microcontroller.RunMode.UF2)\r\nmicrocontroller.reset()\x04').catch(() => {});
+            await wait(300);
+            await FU.con.close(false);
+            FU.con = null;
+        }
+        await flashBoot(uf2, S, show);
+        await waitBack(pkg, S, show);
+    } catch (err) {
+        const i = S.findIndex(s => s[1] === 'now');
+        if (i >= 0) S[i] = [S[i][0], 'bad', esc(err.message)];
+        show('<p class="hint">Your backup is in Downloads. If the pad is still in update mode (the RPI-RP2 drive), Restore from a backup… finishes the job; otherwise unplug it, hold the BOOT button while you plug it back in, then Restore.</p>');
+    } finally { FU.busy = false; Link.paused = false; render(); fuBootCheck(); }
+}
+// update mode (RPI-RP2) -> the two files sent. S[0] = the restart step, S[1] = sending.
+async function flashBoot(uf2, S, show) {
+    if (!APP) return flashDrive(uf2, S, show);
+    let state = 'none';
+    for (let i = 0; i < 100 && state === 'none'; i++) { state = APP.bootDrive(); if (state === 'none') await wait(300); }
+    if (state === 'none') throw new Error('The pad didn\'t show up in update mode. Unplug it, hold the BOOT button while you plug it back in, then Restore from a backup….');
+    if (state === 'noperm') {
+        S[0][2] = 'Allow MP1 to use “RP2 Boot”.'; show();
+        if (!await MP1Serial.allowBoot()) throw new Error('Not allowed to use the update drive.');
+    }
+    setStep(S[0], 'ok', '');
+    S[1][1] = 'now'; show();
+    const why = APP.uf2Open();
+    if (why) throw new Error(why);
+    const total = uf2.fw.length + uf2.drive.length, t0 = Date.now();
+    let lba = 4096, sent = 0;
+    try {
+        for (const part of [uf2.fw, uf2.drive]) {
+            for (let off = 0; off < part.length; off += 32768) {
+                const chunk = part.subarray(off, off + 32768);
+                const err = APP.uf2Write(lba, bytesB64(chunk));
+                const last = part === uf2.drive && off + 32768 >= part.length;
+                if (err && !last) throw new Error(err);      // (the last one may be cut short by the restart)
+                lba += chunk.length / 512; sent += chunk.length;
+                const left = (Date.now() - t0) / sent * (total - sent) / 1000;
+                S[1][2] = `${fuKb(sent)} of ${fuKb(total)}${sent > 65536 ? ' · about ' + mins(left) + ' left' : ''}` + bar(sent, total);
+                show();
+                await wait(0);
+            }
+        }
+    } finally { APP.uf2Close(); }
+    setStep(S[1], 'ok', `${fuKb(total)} in ${mins((Date.now() - t0) / 1000)}.`);
+}
+// On a computer: the user picks the RPI-RP2 drive (a click: browsers ask), then the page saves the two files onto it
+// (the firmware, then the drive; the pad restarts by itself when it has the second). The browser saves each as a
+// temporary file and renames it, so the last step may fail as the pad restarts: that's fine.
+// If the browser won't open the drive (some refuse a drive's top folder), the two files go into Downloads and the
+// user drags them onto RPI-RP2, the firmware first (the same copy as by hand: the pad restarts after the second).
+const UF2_NAMES = ['MP1_1_firmware.UF2', 'MP1_2_drive.UF2'];
+async function flashDrive(uf2, S, show) {
+    const ask = note => {
+        S[0][2] = note;
+        show((window.showDirectoryPicker ? '<button class="primary" id="fuDriveBtn">Choose the RPI-RP2 drive…</button>' : '') +
+             '<button id="fuDragBtn">Save the two files to drag in myself…</button>');
+    };
+    ask('The pad shows up as a drive called <strong>RPI-RP2</strong> (give it a few seconds). Choose that drive. If the browser ' +
+        'won\'t open it, save the two files instead and drag them onto RPI-RP2.');
+    let dir = null;
+    while (!dir) {
+        const d = await new Promise(ok => {
+            if ($('fuDriveBtn')) $('fuDriveBtn').onclick = () => window.showDirectoryPicker({id: 'mp1rp2', mode: 'readwrite'}).then(ok, () => ok(null));
+            $('fuDragBtn').onclick = () => ok('drag');
+        });
+        if (d === 'drag') return dragDrive(uf2, S, show);
+        if (!d) continue;                                   // cancelled: the buttons stay
+        let info = '';
+        try { info = await (await (await d.getFileHandle('INFO_UF2.TXT')).getFile()).text(); } catch (e) { /* not it */ }
+        if (/RP2/.test(info)) dir = d;
+        else ask(`“${esc(d.name)}” isn't the RPI-RP2 drive (it has no INFO_UF2.TXT). Choose the drive called <strong>RPI-RP2</strong>:`);
+    }
+    setStep(S[0], 'ok', '');
+    S[1][1] = 'now'; show();
+    const total = uf2.fw.length + uf2.drive.length, t0 = Date.now();
+    let sent = 0;
+    for (const [name, bytes] of [[UF2_NAMES[0], uf2.fw], [UF2_NAMES[1], uf2.drive]]) {
+        const last = bytes === uf2.drive;
+        try {
+            const w = await (await dir.getFileHandle(name, {create: true})).createWritable();
+            for (let off = 0; off < bytes.length; off += 65536) {
+                await w.write(bytes.subarray(off, off + 65536));
+                sent += Math.min(65536, bytes.length - off);
+                S[1][2] = `${fuKb(sent)} of ${fuKb(total)}` + bar(sent, total); show();
+            }
+            S[1][2] = `${fuKb(sent)} of ${fuKb(total)} · finishing ${last ? 'your files' : 'the firmware'}…`; show();
+            await w.close();
+        } catch (e) {
+            if (!last || sent < total) throw new Error(`Couldn't save ${name} onto RPI-RP2 (${e.message}).`);
+        }
+    }
+    setStep(S[1], 'ok', `${fuKb(total)} in ${mins((Date.now() - t0) / 1000)}.`);
+}
+async function dragDrive(uf2, S, show) {
+    await saveBytes(UF2_NAMES[0], uf2.fw);
+    await saveBytes(UF2_NAMES[1], uf2.drive);
+    setStep(S[0], 'ok', '');
+    setStep(S[1], 'now', `Saved to Downloads. Drag <strong>${UF2_NAMES[0]}</strong> onto the RPI-RP2 drive and let it finish, then ` +
+        `<strong>${UF2_NAMES[1]}</strong>. The pad restarts by itself after the second one (the drive disappears: that's right).`);
+    show();
+    FU.dragged = true;
+}
+async function waitBack(pkg, S, show) {
+    const manual = FU.dragged;
+    FU.dragged = false;
+    if (manual) S[1][1] = 'ok';
+    S[2][1] = 'now'; S[2][2] = APP ? 'Waiting for the pad to start (allow MP1 to use it if Android asks)…' : manual ? 'Waiting for you to drag the two files in, then for the pad to start…' : 'Waiting for the pad to start…'; show();
+    Link.paused = false;
+    for (let i = 0; i < (manual ? 600 : 90) && !Link.pad; i++) {
+        if (i % 6 === 2 && !Link.port) await (APP ? Link.connectNew() : Link.autoConnect()).catch(() => {});
+        await wait(1000);
+    }
+    if (!Link.pad && !APP) throw new Error((manual ? 'It didn\'t connect again within 10 minutes.' : 'It didn\'t connect again within a minute and a half.') + ' If the pad\'s screen is on, click Connect… at the top; if it\'s dark, unplug it and plug it back in. If it still doesn\'t start, Restore from a backup….');
+    const pad = Link.pad;
+    if (!pad) throw new Error('It didn\'t come back within a minute and a half. Unplug it and plug it back in; if it still doesn\'t start, Restore from a backup….');
+    const bad = (pad.errors || []).length;
+    const want = pkg.info.version || '';
+    setStep(S[2], bad ? 'bad' : 'ok', `${esc(padFwName(pad))}${String(pad.fw) === String(pkg.info.fw) && (!want || !pad.ver || pad.ver === want) ? '' : ` (expected ${esc(want ? 'Ember ' + want : fwName(pkg.info.fw))})`} · ` +
+           `${(pad.layers || []).length} layers · ` + (bad ? 'start-up problems: ' + pad.errors.map(esc).join('; ') : 'no start-up problems'));
+    show(bad ? '' : '<p class="good"><strong>Done.</strong> MP1 Ember.html is on the pad\'s drive too, for changes on a computer.</p>');
+    phLoad();
+}
+
+// In update mode already (a stopped update, or the BOOT button): finish from a backup file
+function fuBootCheck() {
+    if (!$('fuBoot')) return;
+    if (!APP) { $('fuBoot').hidden = FU.busy; return; }      // (a page can't see the drive: always offered)
+    $('fuBoot').hidden = FU.busy || APP.bootDrive() === 'none';
+}
+async function fuRestore(file) {
+    if (FU.busy) return;
+    FU.busy = true; render();
+    const S = [['Read the backup', 'now', ''], ['Make the update', '', ''], ['Restart into update mode', '', ''], ['Send Ember and your files', '', ''], ['Check it started', '', '']];
+    const show = () => fuSteps(S);
+    show();
+    try {
+        let bk;
+        try { bk = JSON.parse(await file.text()); } catch (e) { throw new Error('That isn\'t a backup file (not JSON).'); }
+        if (!bk || !bk.mp1_backup || !bk.files) throw new Error('That isn\'t an MP1 backup.');
+        if (!bk.flash_mb || !bk.board_id) throw new Error('This backup doesn\'t say which board it\'s from: use one made by an update (MP1_full_backup_….json).');
+        const files = Object.fromEntries(Object.entries(bk.files).map(([p, s]) => [p, b64Bytes(s)]));
+        S[0] = ['Read the backup', 'ok', `${esc(file.name)}: ${Object.keys(files).length} files from ${esc(bk.label || '?')} (${esc(bk.board_id)}), ${esc((bk.made || '').slice(0, 10))}`];
+        S[1][1] = 'now'; show();
+        const pkg = await chosenPkg(bk.board_id, t => { S[1][2] = t; show(); });
+        if (!bk.uid) throw new Error('This backup has no chip ID (made by an older version): its secret layers couldn\'t be kept. Use a newer backup.');
+        const plan = await planEmber(pkg, files, bk.dirs || [], bk.uid);
+        const img = fatImage(plan.files, bk.flash_mb, bk.label || 'CIRCUITPY');
+        const uf2 = makeUf2(pkg.uf2, img.runs);
+        S[1] = ['Make the update', 'ok', esc(pkgName(pkg)) + (plan.notes.length ? '<br>' + plan.notes.map(esc).join('<br>') : '')];
+        const rest = S.slice(2);
+        await flashBoot(uf2, rest, show);
+        await waitBack(pkg, rest, show);
+    } catch (err) {
+        const i = S.findIndex(s => s[1] === 'now');
+        if (i >= 0) S[i] = [S[i][0], 'bad', esc(err.message)];
+        show();
+    } finally { FU.busy = false; Link.paused = false; render(); fuBootCheck(); }
+}
+</script>
+<main id="updateView" class="page fu" hidden>
+<h2>Update the pad</h2>
+<div id="newFw" class="warn" hidden></div>
+<section class="panel">
+  <dl id="fuPad"></dl>
+  <p class="sub">Puts MP1 Ember on the pad in one go, from any firmware. It saves a backup first (to Downloads), converts your
+    keymap, secret layers and settings, keeps your wiring and other files, and puts this page (MP1 Ember.html) on the pad's drive.
+    <span id="fuDeskHint"></span></p>
+  <div id="fuPkg"></div>
+  <div class="row">
+    <button class="btn main" type="button" id="fuBtn">Check the pad</button>
+    <button class="btn" type="button" id="bkBtn">Back up only</button>
+    <button class="btn" type="button" id="fuPkgBtn">Use my own firmware file…</button>
+  </div>
+  <input type="file" id="fuPkgFile" accept=".zip,application/zip" hidden>
+  <div id="fuOut"></div>
+</section>
+<section class="panel" id="fuBoot" hidden>
+  <h3 id="fuBootTitle">Stuck in update mode?</h3>
+  <p class="sub" id="fuBootText"></p>
+  <div class="row"><button class="btn" type="button" id="fuRestoreBtn">Restore from a backup…</button></div>
+  <input type="file" id="fuRestoreFile" accept=".json,application/json" hidden>
+</section>
+<p class="sub" id="fuFrom"></p>
+</main>
+<script>
+// ─── The Update tab: the phone app's update (phone/update.html, releases.html), in the page. Shows over the other
+// tabs and works without a connected pad (an old or broken firmware never connects: the update uses its console).
+// In the app the update goes over USB; on a computer the page asks for the pad's console port and the RPI-RP2 drive. ───
+const phLoad = () => {};                    // (the phone page's share list; here the pad's hello reloads the keymap)
+function render() {                         // (update.html / releases.html call it when something changed)
+    const pad = Link.pad, n = newestRel();
+    $('fuPad').innerHTML = pad
+        ? `<dt>Pad</dt><dd>${esc(padFwName(pad))}${n && (!pad.ver || cmpVer(n.v, pad.ver) > 0) ? ` · <b class="good">Ember ${esc(n.v)} is out</b>` : n ? ' · the newest' : ''}</dd>`
+        : `<dt>Pad</dt><dd>${FU.busy ? 'Updating…' : 'Not connected'}${FU.busy ? '' : ': fine for an update (it uses the pad\'s console)'}</dd>`;
+    for (const id of ['fuBtn', 'bkBtn', 'fuPkgBtn', 'fuRestoreBtn']) $(id).disabled = FU.busy;
+    $('connectBtn').disabled = FU.busy;
+}
+function updateOpen() {
+    render(); drawPkgs(); fuBootCheck();
+    if (!REL.list && REL.state !== 'checking') relLoad();
+}
+$('fuDeskHint').textContent = APP ? '' : 'Plug the pad straight into this computer. The page asks for the pad\'s port, then for its RPI-RP2 drive (the pad in update mode).';
+$('fuBootText').textContent = APP
+    ? 'A pad in update mode (its RPI-RP2 drive): finish with a backup an update made, and Ember and your files go back on.'
+    : 'If an update stopped and the pad shows up as a drive called RPI-RP2, finish with the backup the update saved: Ember and your files go back on. (To get there by hand: unplug the pad, hold the board\'s BOOT button while you plug it back in.)';
+$('fuFrom').textContent = PAGE_FROM ? 'This page: ' + PAGE_FROM + '.' : '';
+$('fuBtn').addEventListener('click', () => fuCheck(false));
+$('bkBtn').addEventListener('click', () => fuCheck(true));
+$('fuPkgBtn').addEventListener('click', () => $('fuPkgFile').click());
+$('fuPkgFile').addEventListener('change', async e => {
+    const f = e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    try { FU.picked = await readPackage(new Uint8Array(await f.arrayBuffer()), f.name); REL.choice = 'file'; drawPkgs(); }
+    catch (err) { $('fuOut').innerHTML = `<p class="bad">${esc(f.name)}: ${esc(err.message)}</p>`; }
+});
+$('fuRestoreBtn').addEventListener('click', () => $('fuRestoreFile').click());
+$('fuRestoreFile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) fuRestore(f); });
+Link.on(m => { if (m.t === 'hello' || m.t === 'closed') { drawNewFw(); drawPkgs(); if (overlay === 'updateView') render(); } });   // (the warnings and the banner depend on the pad's firmware)
+if (APP) {
+    MP1Serial.addEventListener('connect', () => {           // a pad plugged into the phone: connect (Android asks once)
+        setTimeout(fuBootCheck, 800);
+        setTimeout(() => { if (!FU.busy && !Link.port) Link.connectNew().catch(() => {}); }, 1500);
+    });
+    MP1Serial.addEventListener('disconnect', e => { if (Link.port && e.target === Link.port) Link.close(); });
+    loadPkgs().then(() => { drawPkgs(); return relLoad(); });
+    setInterval(() => { if (!FU.busy && overlay === 'updateView') fuBootCheck(); }, 3000);
+} else {
+    FU.pkgs = [];                           // (no built-in firmware in a browser: the releases, or the user's own file)
+    relLoad();
+}
+// a new release: a note at the top of the page once (the banner sits in the Update tab)
+Link.on(m => {
+    const n = newestRel();
+    if (m.t !== 'hello' || !n || !/^ember/i.test(String(m.fw)) || (m.ver && cmpVer(n.v, m.ver) <= 0) || store.get('mp1_fw_told') === n.v) return;
+    store.set('mp1_fw_told', n.v);
+    toast(`Ember ${n.v} is out: the Update tab puts it on the pad.`);
+});
+</script>
+<script>
 // ─── The views (top bar): Keys (the editor), Settings, Files. Shown once a keymap is loaded. ───
 let VIEW = 'editor';
 function showView(v) {
     if (v) VIEW = v;
     for (const id of ['editor', 'settingsView', 'filesView', 'playerView', 'spotifyView']) $(id).hidden = !v || id !== VIEW;
-    document.querySelectorAll('[data-view]').forEach(b => { b.classList.toggle('on', b.dataset.view === VIEW); b.setAttribute('aria-current', b.dataset.view === VIEW ? 'page' : 'false'); });
+    markTabs();
+    document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-current', b.dataset.view === (overlay || VIEW) ? 'page' : 'false'));
     if (!v) return;
     $('startView').hidden = true;
     if (VIEW === 'editor') renderEditor();
@@ -4868,26 +6066,22 @@ function showView(v) {
     else filesOpen();
 }
 let startArgs = null;                       // the start screen showing (openold.html), to go back to from Keys
-let helpOver = null;                        // Help shows over whatever was showing (it works without a pad): what to bring back
+// Help and Update show over whatever was showing (they work without a pad): the page underneath stays as it is (hidden
+// by CSS: body.over), so a pad connecting meanwhile changes it without showing it
+const OVERLAYS = ['helpView', 'updateView'];
+let overlay = null;
+function markTabs() { document.querySelectorAll('[data-view]').forEach(x => x.classList.toggle('on', x.dataset.view === (overlay || VIEW))); }
+function setOverlay(v) {
+    overlay = v;
+    document.body.classList.toggle('over', !!v);
+    OVERLAYS.forEach(id => { if ($(id)) $(id).hidden = id !== v; });
+    markTabs();
+    if (v === 'updateView') updateOpen();
+}
 document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => {
     const v = b.dataset.view;
-    if (v === 'helpView') {
-        if (helpOver) return;
-        helpOver = ['noPad', 'startView', 'editor', 'settingsView', 'filesView', 'playerView', 'spotifyView'].filter(id => !$(id).hidden);
-        helpOver.forEach(id => { $(id).hidden = true; });
-        $('helpView').hidden = false;
-        document.querySelectorAll('[data-view]').forEach(x => x.classList.toggle('on', x === b));
-        return;
-    }
-    if (helpOver) {
-        $('helpView').hidden = true;
-        const back = helpOver;
-        helpOver = null;
-        if (back.includes('noPad') || back.includes('startView')) {
-            back.forEach(id => { $(id).hidden = false; });
-            if (back.includes('noPad')) { VIEW = v; showView(null); $('noPad').hidden = false; return; }
-        }
-    }
+    if (OVERLAYS.includes(v)) { setOverlay(v); return; }
+    if (overlay) setOverlay(null);
     if (!$('noPad').hidden) { VIEW = v; showView(null); return; }
     if (v === 'editor' && startArgs && !(KM.index && KM.index.ember === 'keymap')) { VIEW = v; showStart(...startArgs); return; }
     showView(v);
