@@ -250,6 +250,13 @@ html.inapp [data-view="spotifyView"], html.inapp [data-open="folder"] { display:
   .btn { min-height: 38px; }
   .frow { grid-template-columns: minmax(0, 1fr) 60px auto; gap: 6px; }
   .toast { top: 12px; }
+  /* Help (the CSV guide's examples and tables): wrap to the screen instead of widening the page */
+  .help .panel { grid-template-columns: minmax(0, 1fr); }
+  .help details, .help ul, .help ol { min-width: 0; }
+  .help code { white-space: normal; overflow-wrap: anywhere; }
+  .help .csvhelp { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .help .tokens { table-layout: fixed; }
+  .help .tokens td, .help .tokens th { overflow-wrap: anywhere; }
 }
 </style>
 </head>
@@ -277,8 +284,10 @@ html.inapp [data-view="spotifyView"], html.inapp [data-open="folder"] { display:
   <p class="sub" id="noSerial" hidden></p>
   <button class="btn main" id="connectBig" type="button">Connect…</button>
   <p class="sub" id="connectHint"></p>
-  <p class="sub">Or look at a keymap without the pad: <button class="btn small" type="button" data-open="folder">Open a folder…</button>
-    <button class="btn small" type="button" data-open="file">Open a file…</button></p>
+  <p class="sub">Or work on a keymap without the pad (save it to the pad later, or keep it as a file):</p>
+  <div class="row" style="justify-content:center"><button class="btn small" type="button" data-open="file">Open a keymap…</button>
+    <button class="btn small" type="button" data-open="folder">Open a folder…</button>
+    <button class="btn small" type="button" id="newKeymapBig">Start a new keymap</button></div>
 </main>
 
 <main id="startView" class="page start" hidden></main>
@@ -289,7 +298,8 @@ html.inapp [data-view="spotifyView"], html.inapp [data-open="folder"] { display:
   <section class="panel scroll" aria-label="Layers"><h3>Layers</h3><div id="driveBox"></div><div id="pendingBox"></div><div id="drawAllBox"></div><div class="thumbs" id="thumbs"></div>
     <div class="row"><button class="btn" type="button" id="addLayer">+ Add layer</button>
       <button class="btn" type="button" data-share="loadLayer">Load layer…</button>
-      <button class="btn" type="button" id="startersBtn">Starter layers…</button></div>
+      <button class="btn" type="button" id="startersBtn">Starter layers…</button>
+      <button class="btn" type="button" id="saveKeymapBtn" title="All the layers in one file: open it again with Open a keymap…, with or without the pad">Save keymap…</button></div>
     <div id="startersBox"></div>
     <div id="secretBox"></div></section>
   <section class="center" aria-label="The pad's screen">
@@ -317,7 +327,13 @@ html.inapp [data-view="spotifyView"], html.inapp [data-open="folder"] { display:
 <section class="panel"><h3>Connecting</h3>
 <p>Plug the pad in and click <b>Connect…</b>, then pick its port. If the page says the port didn't answer, you picked the
 pad's console: click Connect… again and pick its other port. After the first time the page connects by itself.</p>
+<p>From Ember 01.5 the pad shows one port. Its second one, the console (for working on the firmware), only comes on while the
+pad's drive is showing (hold the encoder button while you plug it in) or during an update.</p>
 <p>Only one tab or program can use the pad at a time. Close the others if the page can't connect.</p>
+<p><b>No pad with you?</b> Keys still works: <b>Open a keymap…</b> or <b>Start a new keymap</b>, and edit it as usual. <b>Save keymap…</b>
+(under the layers) keeps all its layers in one file, to open again later on a computer or the phone. Connect a pad and
+<b>Save to the pad</b> puts it there (the pad's old files are kept in a folder first). Secret pages stay on their own pad: they're never in the file.
+Open a keymap… also opens a full backup made by an update.</p>
 <p><b>Theme</b> (top right) picks the page's colors: Ember, OG (the original orange and purple), Ocean, Forest or Graphite, and Dark / Light / Auto (Auto follows the computer). It's remembered in this browser.</p></section>
 
 <section class="panel"><h3>The encoder</h3>
@@ -614,8 +630,9 @@ speaker), they go through Spotify. The page asks once whether a computer it sees
 a full backup to Downloads, converts your keymap, secret pages and settings, and shows what it will do. Nothing changes until
 <b>Wipe and update</b>. <b>Back up only</b> just saves the backup.</p>
 <ul>
-<li><b>On a computer</b> (Chrome or Edge): plug the pad straight in. The page asks for the pad's port (pick the other one if it
-says the console didn't answer), then the pad restarts as a drive called <b>RPI-RP2</b>: choose that drive. If the browser won't
+<li><b>On a computer</b> (Chrome or Edge): plug the pad straight in. A connected pad restarts with its console on by itself; otherwise
+the page asks for the pad's port (pick the other one if it says the console didn't answer; if the pad has only one port, hold
+the encoder button while you plug it in, then Check the pad again). Then the pad restarts as a drive called <b>RPI-RP2</b>: choose that drive. If the browser won't
 open it, <b>Save the two files to drag in myself…</b> and drag them onto RPI-RP2, the one marked 1 first.</li>
 <li><b>On a phone:</b> the MP1 app does the same over USB, and tells you when a new release is out. The app shows this page
 from the website (always the newest), or its own copy when there's no internet.</li>
@@ -4834,6 +4851,8 @@ function newKeymap() {
 // files from this computer (a folder, or one file)
 $('pickFolder').addEventListener('change', e => readPicked([...e.target.files], true));
 $('pickFile').addEventListener('change', e => readPicked([...e.target.files], false));
+$('newKeymapBig').addEventListener('click', newKeymap);
+$('saveKeymapBtn').addEventListener('click', saveKeymapFile);
 document.addEventListener('click', e => {
     const b = e.target.closest('[data-open]');
     if (!b) return;
@@ -4853,7 +4872,17 @@ async function readPicked(list, folder) {
             files[rel] = await f.text();
         }
         if (!files['keymap.json']) return openProblem('There\'s no keymap.json in ' + source + '. Pick the folder that has keymap.json in it.');
-    } else files['keymap.json'] = await list[0].text();
+    } else {
+        const text = await list[0].text();
+        let d = null;
+        try { d = JSON.parse(text); } catch (e) { /* an older keymap kind: the converter reads it */ }
+        if (d && d.mp1_keymap && d.files) Object.assign(files, d.files);        // (a keymap saved with Save keymap…)
+        else if (d && d.mp1_backup && d.files) {                                  // (a full backup from an update: its keymap files)
+            for (const [p, b] of Object.entries(d.files)) if (/^(keymap|settings|linkicons|secret)\.json$|^layers\/[^/]+\.json$|^keys\/[1-8]\.mp1key\.json$/.test(p))
+                files[p] = new TextDecoder().decode(b64Bytes(b));
+            if (!files['keymap.json']) return openProblem('That backup has no keymap.json in it.');
+        } else files['keymap.json'] = text;
+    }
     try { await openFiles(files, source); }
     catch (e) { openProblem(source + ': ' + e.message); }
 }
@@ -4914,6 +4943,17 @@ async function drawPicsLocal() {
     }
 }
 
+// the whole keymap as one file (the layers; not the secret pages, which only open on their own pad), to open again
+// later with Open a keymap… on a computer or the phone, with or without a pad
+function saveKeymapFile() {
+    if (!KM.index || !KM.layers.length) return toast('There\'s no keymap open to save.', 'bad');
+    const files = {'keymap.json': JSON.stringify(KM.index)};
+    for (const L of KM.layers) files['layers/' + L.file] = JSON.stringify(L.data);
+    const name = `MP1_keymap_${fileSafe(KM.index.home || 'keymap').replace(/ /g, '_')}_${stamp().slice(0, 8)}.json`;
+    downloadText(name, JSON.stringify({mp1_keymap: 1, saved: new Date().toISOString(), files}) + '\n');
+    toast(`Saved ${name} (${KM.layers.length} layers${SECRETS.list.filter(Boolean).length ? ', not the secret pages' : ''}). ` + SHARE_WARN);
+}
+
 // the box at the top of the Layers column while a keymap isn't on the pad yet
 function pendingBox() {
     const box = $('pendingBox'), p = KM.pending;
@@ -4923,7 +4963,7 @@ function pendingBox() {
     box.innerHTML = `<div class="msg warn"><b>Not on the pad yet.</b> ${p.kind && p.kind !== 'ember' ? 'Converted from ' : 'Opened from '}${esc(p.source)}.
         ${p.drawing ? '<br>Drawing its icons into pad pixels…' : ''}
         <div class="row" style="margin-top:8px"><button class="btn main" type="button" id="savePending" ${Link.port && !p.drawing && !p.saving ? '' : 'disabled'}>${p.saving ? esc(p.saving) : 'Save to the pad'}</button></div>
-        ${Link.port ? '<span class="sub">Replaces the pad\'s keymap. Its old files are kept in a folder on the pad first.</span>' : '<span class="sub">Connect the pad to save it there.</span>'}
+        ${Link.port ? '<span class="sub">Replaces the pad\'s keymap. Its old files are kept in a folder on the pad first.</span>' : '<span class="sub">Connect the pad to save it there, or keep it as a file with Save keymap… (below the layers).</span>'}
         ${n ? `<details${p.fromPad(p.source) ? ' open' : ''}><summary>What changed (${n})</summary><ul class="report">${p.report.map(l => `<li>${esc(l)}</li>`).join('')}</ul></details>` : ''}</div>`;
     if ($('savePending')) $('savePending').onclick = savePending;
 }
@@ -4933,7 +4973,7 @@ async function savePending() {
     const p = KM.pending;
     if (!p || !Link.port) return;
     const step = t => { p.saving = t; pendingBox(); };
-    let backup = null;
+    let backup = null, restartAfter = false;
     try {
         await whenIdle();
         LIVE.busy = true;
@@ -4977,12 +5017,16 @@ async function savePending() {
         KM.pending = null;
         LIVE.state = m.errors && m.errors.length ? 'warn' : 'saved';
         LIVE.note = (m.errors && m.errors.length ? 'Saved, but the pad found problems: ' + m.errors.join('; ') + '. ' : '')
-            + (backup ? 'The old keymap is in ' + backup + '/ on the pad (Files tab).' : '');
+            + (backup ? 'The old keymap is in ' + backup + '/ on the pad (Files tab). ' : '') + 'The pad restarts once to start clean.';
+        restartAfter = true;
     } catch (e) {
         p.saving = null;
         LIVE.state = 'error'; LIVE.note = 'Not saved: ' + e.message;
     } finally {
         Link.send({c: 'sync', on: false});
+        // a full restart (like a replug) once a whole keymap was replaced: the secret pages and everything else read
+        // from a clean start (a replug cured "no secret pages" before). The page connects again by itself.
+        if (restartAfter) { await wait(2000); try { await Link.request({c: 'restart', full: true}); } catch (e) { /* it went away: that's the restart */ } }
         LIVE.busy = false;
         renderEditor();
     }
@@ -5677,6 +5721,37 @@ async function openConsole(ports) {
     return null;
 }
 
+// Ember 01.5 on: the pad's console is off unless it's needed (one port for MP1 Link users). The hello says so;
+// the pad is asked to restart once with it on (link.py "console"), then the console is found again. On a computer the
+// port the Link was on is the console after that restart (Windows numbers the pad's ports in order), so no new
+// port has to be picked. null = it didn't come back with a console.
+async function consoleAfterRestart(note) {
+    note('Restarting the pad with its console on…');
+    Link.paused = true;
+    const ok = Link.waitFor(m => m.t === 'consoleok' || m.t === 'error', 3000);
+    await Link.send({c: 'console'});
+    await ok;
+    const was = Link.port;                  // (tried first: the same pad, not another board that's plugged in)
+    await Link.close();
+    const ours = p => !p.getInfo().usbVendorId || VENDORS.includes(p.getInfo().usbVendorId);
+    for (let i = 0; i < 20; i++) {
+        await wait(1500);
+        note('Restarting the pad with its console on… (waiting for it to start)');
+        if (APP) {
+            const p = await consolePort();
+            if (!p) continue;
+            const con = new Console(p);
+            try { await con.open(); await con.enter(); return con; }
+            catch (e) { await con.close(false); }
+        } else {
+            const ports = (await navigator.serial.getPorts()).filter(ours);
+            const con = await openConsole(ports.filter(p => p === was).concat(ports.filter(p => p !== was)));
+            if (con) return con;
+        }
+    }
+    return null;
+}
+
 // the update packages built into the app (assets/firmware); releases and the user's own file: releases.html
 async function loadPkgs() {
     if (!FU.pkgs) {
@@ -5711,14 +5786,20 @@ async function fuCheck(backupOnly) {
     show();
     let con = null;
     try {
-        const desk = APP ? null : await consolePortsDesk();      // (first: the browser's port list needs the click)
+        const off = !!(Link.pad && Link.pad.console === false);     // (the console is off: the pad turns it on)
+        const desk = APP || off ? null : await consolePortsDesk();      // (first: the browser's port list needs the click)
         if (desk && !desk.length) throw new Error('No port picked. Check the pad again and pick the pad\'s port.');
         Link.paused = true;
-        if (Link.port) await Link.close();
-        if (desk) {
+        if (off) {
+            con = await consoleAfterRestart(t => { S[0][2] = t; show(); });
+            if (!con) throw new Error('The pad didn\'t come back with its console on. Unplug it, hold the encoder button while you plug it back in (the drive shows, and the console with it), then Check the pad again.');
+        } else if (Link.port) await Link.close();
+        if (con) {
+            /* the console is open already */
+        } else if (desk) {
             S[0][2] = 'Opening the pad\'s console…'; show();
             con = await openConsole(desk);
-            if (!con) { FU.askPort = true; throw new Error('The pad\'s console didn\'t answer. Check the pad again, and in the list pick the pad\'s other port.'); }
+            if (!con) { FU.askPort = true; throw new Error('The pad\'s console didn\'t answer. Check the pad again, and in the list pick the pad\'s other port. Only one port for the pad? Unplug it, hold the encoder button while you plug it back in (the console comes on with the drive), then Check the pad again.'); }
         } else {
             const p = await consolePort();
             if (!p) throw new Error('No pad plugged in (or MP1 isn\'t allowed to use it).');
@@ -6100,6 +6181,12 @@ async function openedOnce() {
     const pad = Link.pad;
     setConn(`${pad.fw === 'ember01' ? 'MP1 Ember' : 'Pad'} connected · ${Math.round(pad.free / 1024)} KB free`, true);
     $('connectBtn').textContent = 'Disconnect';
+    if (KM.pending && !KM.pending.fromPad(KM.pending.source) && KM.layers.length) {
+        // a keymap opened or started without the pad: keep it (not the pad's), now with Save to the pad
+        $('noPad').hidden = true;
+        showView(VIEW);
+        return;
+    }
     try {
         await loadKeymap(path => Link.readText(path), async () => (await Link.request({c: 'ls', path: 'layers'})).items.filter(i => !i[1]).map(i => i[0]));
         await loadSecrets().catch(e => { SECRETS.locked = e.message; });
@@ -6142,6 +6229,7 @@ Link.on(m => {
         loadedFor = null;
         setConn('Not connected', false);
         $('connectBtn').textContent = 'Connect…';
+        if (KM.pending) pendingBox();           // (Save to the pad waits for a pad again)
     }
 });
 async function connectClick() {
